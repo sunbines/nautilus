@@ -28,7 +28,6 @@
 #define _STR(x) #x
 #define STRINGIFY(x) _STR(x)
 
-#ifndef WITH_SEASTAR
 CephContext *common_preinit(const CephInitParameters &iparams,
 			    enum code_environment_t code_env, int flags)
 {
@@ -56,12 +55,10 @@ CephContext *common_preinit(const CephInitParameters &iparams,
 
   if ((flags & CINIT_FLAG_UNPRIVILEGED_DAEMON_DEFAULTS)) {
     // make this unique despite multiple instances by the same name.
-    conf.set_val_default("admin_socket",
-			  "$run_dir/$cluster-$name.$pid.$cctid.asok");
+    conf.set_val_default("admin_socket", "$run_dir/$cluster-$name.$pid.$cctid.asok");
   }
 
-  if (code_env == CODE_ENVIRONMENT_LIBRARY ||
-      code_env == CODE_ENVIRONMENT_UTILITY_NODOUT) {
+  if (code_env == CODE_ENVIRONMENT_LIBRARY || code_env == CODE_ENVIRONMENT_UTILITY_NODOUT) {
     conf.set_val_default("log_to_stderr", "false");
     conf.set_val_default("err_to_stderr", "false");
     conf.set_val_default("log_flush_on_exit", "false");
@@ -69,10 +66,8 @@ CephContext *common_preinit(const CephInitParameters &iparams,
 
   return cct;
 }
-#endif	// #ifndef WITH_SEASTAR
 
-void complain_about_parse_errors(CephContext *cct,
-				 std::deque<std::string> *parse_errors)
+void complain_about_parse_errors(CephContext *cct, std::deque<std::string> *parse_errors)
 {
   if (parse_errors->empty())
     return;
@@ -92,7 +87,6 @@ void complain_about_parse_errors(CephContext *cct,
   }
 }
 
-#ifndef WITH_SEASTAR
 
 /* Please be sure that this can safely be called multiple times by the
  * same application. */
@@ -138,5 +132,3 @@ void common_init_finish(CephContext *cct)
     }
   }
 }
-
-#endif	// #ifndef WITH_SEASTAR

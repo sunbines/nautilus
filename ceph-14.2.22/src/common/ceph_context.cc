@@ -14,14 +14,10 @@
  */
 
 #include "common/ceph_context.h"
-
 #include <mutex>
 #include <iostream>
-
 #include <pthread.h>
-
 #include <boost/algorithm/string.hpp>
-
 #include "include/mempool.h"
 #include "common/admin_socket.h"
 #include "common/code_environment.h"
@@ -32,9 +28,7 @@
 #include "common/HeartbeatMap.h"
 #include "common/errno.h"
 #include "common/Graylog.h"
-
 #include "log/Log.h"
-
 #include "auth/Crypto.h"
 #include "include/str_list.h"
 #include "common/config.h"
@@ -42,59 +36,16 @@
 #include "common/PluginRegistry.h"
 #include "common/valgrind.h"
 #include "include/spinlock.h"
-#ifndef WITH_SEASTAR
 #include "mon/MonMap.h"
-#endif
 
 using ceph::bufferlist;
 using ceph::HeartbeatMap;
 
 // for CINIT_FLAGS
 #include "common/common_init.h"
-
 #include <iostream>
 #include <pthread.h>
 
-#ifdef WITH_SEASTAR
-CephContext::CephContext()
-  : _conf{ceph::common::local_conf()},
-    _perf_counters_collection{ceph::common::local_perf_coll()},
-    _crypto_random{std::make_unique<CryptoRandom>()}
-{}
-
-// define the dtor in .cc as CryptoRandom is an incomplete type in the header
-CephContext::~CephContext()
-{}
-
-uint32_t CephContext::get_module_type() const
-{
-  return CEPH_ENTITY_TYPE_OSD;
-}
-
-CryptoRandom* CephContext::random() const
-{
-  return _crypto_random.get();
-}
-
-CephContext* CephContext::get()
-{
-  ++nref;
-  return this;
-}
-
-void CephContext::put()
-{
-  if (--nref == 0) {
-    delete this;
-  }
-}
-
-PerfCountersCollectionImpl* CephContext::get_perfcounters_collection()
-{
-  return _perf_counters_collection.get_perf_collection();
-}
-
-#else  // WITH_SEASTAR
 namespace {
 
 class LockdepObs : public md_config_obs_t {
@@ -130,8 +81,7 @@ private:
   ceph::mutex lock;
 };
 
-class MempoolObs : public md_config_obs_t,
-		  public AdminSocketHook {
+class MempoolObs : public md_config_obs_t, public AdminSocketHook {
   CephContext *cct;
   ceph::mutex lock;
 
@@ -303,8 +253,7 @@ public:
     }
 
     // file
-    if (changed.count("log_file") ||
-	changed.count("log_to_file")) {
+    if (changed.count("log_file") || changed.count("log_to_file")) {
       if (conf->log_to_file) {
 	log->set_log_file(conf->log_file);
       } else {
@@ -332,9 +281,9 @@ public:
       log->set_graylog_level(l, l);
 
       if (conf->log_to_graylog || conf->err_to_graylog) {
-	log->start_graylog();
+	      log->start_graylog();
       } else if (! (conf->log_to_graylog && conf->err_to_graylog)) {
-	log->stop_graylog();
+	      log->stop_graylog();
       }
     }
 
@@ -963,4 +912,3 @@ void CephContext::set_mon_addrs(const MonMap& mm) {
 
   set_mon_addrs(mon_addrs);
 }
-#endif	// WITH_SEASTAR

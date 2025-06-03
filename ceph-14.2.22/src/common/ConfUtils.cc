@@ -39,8 +39,7 @@ ConfLine(const std::string &key_, const std::string &val_,
   // the comment and line_no arguments here.
 }
 
-bool ConfLine::
-operator<(const ConfLine &rhs) const
+bool ConfLine::operator<(const ConfLine &rhs) const
 {
   // We only compare keys.
   // If you have more than one line with the same key in a given section, the
@@ -58,18 +57,11 @@ std::ostream &operator<<(std::ostream& oss, const ConfLine &l)
   return oss;
 }
 ///////////////////////// ConfFile //////////////////////////
-ConfFile::
-ConfFile()
-{
-}
+ConfFile::ConfFile() {}
 
-ConfFile::
-~ConfFile()
-{
-}
+ConfFile::~ConfFile() {}
 
-void ConfFile::
-clear()
+void ConfFile::clear()
 {
   sections.clear();
 }
@@ -81,8 +73,7 @@ clear()
  * In general, configuration files should be a few kilobytes at maximum, so
  * loading the whole configuration into memory shouldn't be a problem.
  */
-int ConfFile::
-parse_file(const std::string &fname, std::deque<std::string> *errors,
+int ConfFile::parse_file(const std::string &fname, std::deque<std::string> *errors,
 	   std::ostream *warnings)
 {
   clear();
@@ -152,9 +143,8 @@ done:
   return ret;
 }
 
-int ConfFile::
-parse_bufferlist(ceph::bufferlist *bl, std::deque<std::string> *errors,
-		 std::ostream *warnings)
+int ConfFile::parse_bufferlist(ceph::bufferlist *bl, std::deque<std::string> *errors,
+		                           std::ostream *warnings)
 {
   clear();
 
@@ -162,8 +152,7 @@ parse_bufferlist(ceph::bufferlist *bl, std::deque<std::string> *errors,
   return 0;
 }
 
-int ConfFile::
-read(const std::string &section, const std::string &key, std::string &val) const
+int ConfFile::read(const std::string &section, const std::string &key, std::string &val) const
 {
   string k(normalize_key_name(key));
 
@@ -178,20 +167,17 @@ read(const std::string &section, const std::string &key, std::string &val) const
   return 0;
 }
 
-ConfFile::const_section_iter_t ConfFile::
-sections_begin() const
+ConfFile::const_section_iter_t ConfFile::sections_begin() const
 {
   return sections.begin();
 }
 
-ConfFile::const_section_iter_t ConfFile::
-sections_end() const
+ConfFile::const_section_iter_t ConfFile::sections_end() const
 {
   return sections.end();
 }
 
-void ConfFile::
-trim_whitespace(std::string &str, bool strip_internal)
+void ConfFile::trim_whitespace(std::string &str, bool strip_internal)
 {
   // strip preceding
   const char *in = str.c_str();

@@ -109,24 +109,13 @@ if(HAS_VTA)
     PROPERTIES COMPILE_FLAGS -fno-var-tracking-assignments)
 endif()
 
-if(FREEBSD)
-  list(APPEND common_srcs freebsd_errno.cc)
-elseif(APPLE)
-  list(APPEND common_srcs darwin_errno.cc)
-elseif(SUN)
-  list(APPEND common_srcs solaris_errno.cc)
-elseif(AIX)
-  list(APPEND common_srcs aix_errno.cc)
-endif()
-
 if(WITH_LTTNG AND WITH_EVENTTRACE)
   message(STATUS " Using EventTrace class.")
   add_definitions("-DWITH_EVENTTRACE")
   list(APPEND common_srcs EventTrace.cc)
 endif()
 
-add_library(common-common-objs OBJECT
-  ${common_srcs})
+add_library(common-common-objs OBJECT ${common_srcs})
 # for options.cc
 target_compile_definitions(common-common-objs PRIVATE
   "CEPH_LIBDIR=\"${CMAKE_INSTALL_FULL_LIBDIR}\""
@@ -138,8 +127,7 @@ set(common_mountcephfs_srcs
   safe_io.c
   module.c
   addr_parsing.c)
-add_library(common_mountcephfs_objs OBJECT
-  ${common_mountcephfs_srcs})
+add_library(common_mountcephfs_objs OBJECT ${common_mountcephfs_srcs})
 
 
 set(crc32_srcs

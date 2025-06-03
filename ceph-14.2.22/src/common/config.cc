@@ -43,11 +43,8 @@ using std::ostringstream;
 using std::pair;
 using std::string;
 
-static const char *CEPH_CONF_FILE_DEFAULT = "$data_dir/config, /etc/ceph/$cluster.conf, $home/.ceph/$cluster.conf, $cluster.conf"
-#if defined(__FreeBSD__)
-    ", /usr/local/etc/ceph/$cluster.conf"
-#endif
-    ;
+static const char *CEPH_CONF_FILE_DEFAULT = "$data_dir/config, /etc/ceph/$cluster.conf, $home/.ceph/$cluster.conf, $cluster.conf";
+
 
 #define _STR(x) #x
 #define STRINGIFY(x) _STR(x)
@@ -107,8 +104,7 @@ md_config_t::md_config_t(ConfigValues& values,
   for (const auto &i : ceph_options) {
     if (schema.count(i.name)) {
       // We may be instantiated pre-logging so send 
-      std::cerr << "Duplicate config key in schema: '" << i.name << "'"
-                << std::endl;
+      std::cerr << "Duplicate config key in schema: '" << i.name << "'" << std::endl;
       ceph_abort();
     }
     schema.emplace(std::piecewise_construct,
@@ -120,40 +116,38 @@ md_config_t::md_config_t(ConfigValues& values,
   subsys_options.reserve(values.subsys.get_num());
   for (unsigned i = 0; i < values.subsys.get_num(); ++i) {
     string name = string("debug_") + values.subsys.get_name(i);
-    subsys_options.push_back(
-      Option(name, Option::TYPE_STR, Option::LEVEL_ADVANCED));
+    subsys_options.push_back(Option(name, Option::TYPE_STR, Option::LEVEL_ADVANCED));
     Option& opt = subsys_options.back();
-    opt.set_default(stringify(values.subsys.get_log_level(i)) + "/" +
-		    stringify(values.subsys.get_gather_level(i)));
+    opt.set_default(stringify(values.subsys.get_log_level(i)) + "/" + stringify(values.subsys.get_gather_level(i)));
     string desc = string("Debug level for ") + values.subsys.get_name(i);
     opt.set_description(desc.c_str());
     opt.set_flag(Option::FLAG_RUNTIME);
     opt.set_long_description("The value takes the form 'N' or 'N/M' where N and M are values between 0 and 99.  N is the debug level to log (all values below this are included), and M is the level to gather and buffer in memory.  In the event of a crash, the most recent items <= M are dumped to the log file.");
     opt.set_subsys(i);
     opt.set_validator([](std::string *value, std::string *error_message) {
-	int m, n;
-	int r = sscanf(value->c_str(), "%d/%d", &m, &n);
-	if (r >= 1) {
-	  if (m < 0 || m > 99) {
-	    *error_message = "value must be in range [0, 99]";
-	    return -ERANGE;
-	  }
-	  if (r == 2) {
-	    if (n < 0 || n > 99) {
-	      *error_message = "value must be in range [0, 99]";
-	      return -ERANGE;
-	    }
-	  } else {
-	    // normalize to M/N
-	    n = m;
-	    *value = stringify(m) + "/" + stringify(n);
-	  }
-	} else {
-	  *error_message = "value must take the form N or N/M, where N and M are integers";
-	  return -EINVAL;
-	}
-	return 0;
-      });
+      int m, n;
+      int r = sscanf(value->c_str(), "%d/%d", &m, &n);
+      if (r >= 1) {
+        if (m < 0 || m > 99) {
+          *error_message = "value must be in range [0, 99]";
+          return -ERANGE;
+        }
+        if (r == 2) {
+          if (n < 0 || n > 99) {
+            *error_message = "value must be in range [0, 99]";
+            return -ERANGE;
+          }
+        } else {
+          // normalize to M/N
+          n = m;
+          *value = stringify(m) + "/" + stringify(n);
+        }
+      } else {
+        *error_message = "value must take the form N or N/M, where N and M are integers";
+        return -EINVAL;
+      }
+      return 0;
+    });
   }
   for (auto& opt : subsys_options) {
     schema.emplace(opt.name, opt);
@@ -165,8 +159,7 @@ md_config_t::md_config_t(ConfigValues& values,
   // as all loads write to both the values map, and the legacy
   // members if present.
   legacy_values = {
-#define OPTION(name, type) \
-    {std::string(STRINGIFY(name)), &ConfigValues::name},
+#define OPTION(name, type) {std::string(STRINGIFY(name)), &ConfigValues::name},
 #define SAFE_OPTION(name, type) OPTION(name, type)
 #include "common/legacy_config_opts.h"
 #undef OPTION
@@ -212,9 +205,7 @@ md_config_t::md_config_t(ConfigValues& values,
   update_legacy_vals(values);
 }
 
-md_config_t::~md_config_t()
-{
-}
+md_config_t::~md_config_t() {}
 
 /**
  * Sanity check schema.  Assert out on failures, to ensure any bad changes
@@ -331,11 +322,8 @@ int md_config_t::set_mon_vals(CephContext *cct,
   return 0;
 }
 
-int md_config_t::parse_config_files(ConfigValues& values,
-				    const ConfigTracker& tracker,
-				    const char *conf_files_str,
-				    std::ostream *warnings,
-				    int flags)
+int md_config_t::parse_config_files(ConfigValues& values, const ConfigTracker& tracker, 
+                          const char *conf_files_str, std::ostream *warnings, int flags)
 {
 
   if (safe_to_start_threads)
@@ -356,7 +344,7 @@ int md_config_t::parse_config_files(ConfigValues& values,
     }
     else {
       if (flags & CINIT_FLAG_NO_DEFAULT_CONFIG_FILE)
-	return 0;
+	      return 0;
       conf_files_str = CEPH_CONF_FILE_DEFAULT;
     }
   }
@@ -366,8 +354,7 @@ int md_config_t::parse_config_files(ConfigValues& values,
   auto p = conf_files.begin();
   while (p != conf_files.end()) {
     string &s = *p;
-    if (s.find("$data_dir") != string::npos &&
-	data_dir_option.empty()) {
+    if (s.find("$data_dir") != string::npos && data_dir_option.empty()) {
       // useless $data_dir item, skip
       p = conf_files.erase(p);
     } else {
@@ -437,7 +424,7 @@ int md_config_t::parse_config_files(ConfigValues& values,
        s != cf.sections_end(); ++s) {
     const string &str(s->first);
     if (((str.find("mds") == 0) || (str.find("mon") == 0) ||
-	 (str.find("osd") == 0)) && (str.size() > 3) && (str[3] != '.')) {
+	       (str.find("osd") == 0)) && (str.size() > 3) && (str[3] != '.')) {
       old_style_section_names.push_back(str);
     }
   }
@@ -446,7 +433,7 @@ int md_config_t::parse_config_files(ConfigValues& values,
     cerr << "ERROR! old-style section name(s) found: ";
     string sep;
     for (std::deque < std::string >::const_iterator os = old_style_section_names.begin();
-	 os != old_style_section_names.end(); ++os) {
+	       os != old_style_section_names.end(); ++os) {
       cerr << sep << *os;
       sep = ", ";
     }
@@ -1092,15 +1079,11 @@ const Option::value_t& md_config_t::_get_val_default(const Option& o) const
   }
 }
 
-void md_config_t::early_expand_meta(
-  const ConfigValues& values,
-  std::string &val,
-  std::ostream *err) const
+void md_config_t::early_expand_meta(const ConfigValues& values,
+                                    std::string &val, std::ostream *err) const
 {
   expand_stack_t stack;
-  Option::value_t v = _expand_meta(values,
-				   Option::value_t(val),
-				   nullptr, &stack, err);
+  Option::value_t v = _expand_meta(values, Option::value_t(val), nullptr, &stack, err);
   conf_stringify(v, &val);
 }
 
@@ -1508,8 +1491,7 @@ void md_config_t::update_legacy_vals(ConfigValues& values)
   }
 }
 
-void md_config_t::update_legacy_val(ConfigValues& values,
-				    const Option &opt,
+void md_config_t::update_legacy_val(ConfigValues& values, const Option &opt,
                                     md_config_t::member_ptr_t member_ptr)
 {
   Option::value_t v = _get_val(values, opt);

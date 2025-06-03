@@ -303,8 +303,7 @@ int main(int argc, const char **argv)
   flags |= CINIT_FLAG_NO_MON_CONFIG;
 
   auto cct = global_init(&defaults, args,
-			 CEPH_ENTITY_TYPE_MON, CODE_ENVIRONMENT_DAEMON,
-			 flags, "mon_data");
+			 CEPH_ENTITY_TYPE_MON, CODE_ENVIRONMENT_DAEMON, flags, "mon_data");
   ceph_heap_profiler_init();
 
   std::string val;
@@ -659,8 +658,8 @@ int main(int argc, const char **argv)
 
     // get next version
     version_t v = store->get("monmap", "last_committed");
-    dout(0) << "last committed monmap epoch is " << v << ", injected map will be " << (v+1)
-            << dendl;
+    dout(0) << "last committed monmap epoch is " << v 
+            << ", injected map will be " << (v+1) << dendl;
     v++;
 
     // set the version
@@ -733,8 +732,7 @@ int main(int argc, const char **argv)
     std::vector <std::string> my_sections;
     g_conf().get_my_sections(my_sections);
     std::string mon_addr_str;
-    if (g_conf().get_val_from_conf_file(my_sections, "mon addr",
-				       mon_addr_str, true) == 0) {
+    if (g_conf().get_val_from_conf_file(my_sections, "mon addr", mon_addr_str, true) == 0) {
       entity_addr_t conf_addr;
       if (conf_addr.parse(mon_addr_str.c_str())) {
 	entity_addrvec_t conf_addrs = make_mon_addrs(conf_addr);
@@ -778,10 +776,11 @@ int main(int argc, const char **argv)
 
   // bind
   int rank = monmap.get_rank(g_conf()->name.get_id());
-  std::string public_msgr_type = g_conf()->ms_public_type.empty() ? g_conf().get_val<std::string>("ms_type") : g_conf()->ms_public_type;
+  std::string public_msgr_type = g_conf()->ms_public_type.empty() ? 
+            g_conf().get_val<std::string>("ms_type") : g_conf()->ms_public_type;
+
   Messenger *msgr = Messenger::create(g_ceph_context, public_msgr_type,
-				      entity_name_t::MON(rank), "mon",
-				      0, Messenger::HAS_MANY_CONNECTIONS);
+				      entity_name_t::MON(rank), "mon", 0, Messenger::HAS_MANY_CONNECTIONS);
   if (!msgr)
     exit(1);
   msgr->set_cluster_protocol(CEPH_MON_PROTOCOL);
@@ -789,31 +788,24 @@ int main(int argc, const char **argv)
 
   msgr->set_default_policy(Messenger::Policy::stateless_server(0));
   msgr->set_policy(entity_name_t::TYPE_MON,
-                   Messenger::Policy::lossless_peer_reuse(
-		     CEPH_FEATURE_SERVER_LUMINOUS));
+                   Messenger::Policy::lossless_peer_reuse(CEPH_FEATURE_SERVER_LUMINOUS));
   msgr->set_policy(entity_name_t::TYPE_OSD,
-                   Messenger::Policy::stateless_server(
-		     CEPH_FEATURE_SERVER_LUMINOUS));
-  msgr->set_policy(entity_name_t::TYPE_CLIENT,
-                   Messenger::Policy::stateless_server(0));
-  msgr->set_policy(entity_name_t::TYPE_MDS,
-                   Messenger::Policy::stateless_server(0));
+                   Messenger::Policy::stateless_server(CEPH_FEATURE_SERVER_LUMINOUS));
+  msgr->set_policy(entity_name_t::TYPE_CLIENT, Messenger::Policy::stateless_server(0));
+  msgr->set_policy(entity_name_t::TYPE_MDS, Messenger::Policy::stateless_server(0));
 
   // throttle client traffic
   Throttle *client_throttler = new Throttle(g_ceph_context, "mon_client_bytes",
 					    g_conf()->mon_client_bytes);
-  msgr->set_policy_throttlers(entity_name_t::TYPE_CLIENT,
-				     client_throttler, NULL);
+  msgr->set_policy_throttlers(entity_name_t::TYPE_CLIENT, client_throttler, NULL);
 
   // throttle daemon traffic
   // NOTE: actual usage on the leader may multiply by the number of
   // monitors if they forward large update messages from daemons.
-  Throttle *daemon_throttler = new Throttle(g_ceph_context, "mon_daemon_bytes",
-					    g_conf()->mon_daemon_bytes);
-  msgr->set_policy_throttlers(entity_name_t::TYPE_OSD, daemon_throttler,
-				     NULL);
-  msgr->set_policy_throttlers(entity_name_t::TYPE_MDS, daemon_throttler,
-				     NULL);
+  Throttle *daemon_throttler = 
+      new Throttle(g_ceph_context, "mon_daemon_bytes", g_conf()->mon_daemon_bytes);
+  msgr->set_policy_throttlers(entity_name_t::TYPE_OSD, daemon_throttler, NULL);
+  msgr->set_policy_throttlers(entity_name_t::TYPE_MDS, daemon_throttler, NULL);
 
   entity_addrvec_t bind_addrs = ipaddrs;
   entity_addrvec_t public_addrs = ipaddrs;

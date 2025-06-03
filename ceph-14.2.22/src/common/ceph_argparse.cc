@@ -12,7 +12,6 @@
  *
  */
 #include <stdarg.h>
-
 #include "auth/Auth.h"
 #include "common/ceph_argparse.h"
 #include "common/config.h"
@@ -496,8 +495,7 @@ CephInitParameters ceph_argparse_early_args
     else if (ceph_argparse_witharg(args, i, &val, "--cluster", (char*)NULL)) {
       *cluster = val;
     }
-    else if ((module_type != CEPH_ENTITY_TYPE_CLIENT) &&
-	     (ceph_argparse_witharg(args, i, &val, "-i", (char*)NULL))) {
+    else if ((module_type != CEPH_ENTITY_TYPE_CLIENT) && (ceph_argparse_witharg(args, i, &val, "-i", (char*)NULL))) {
       iparams.name.set_id(val);
     }
     else if (ceph_argparse_witharg(args, i, &val, "--id", "--user", (char*)NULL)) {
@@ -505,10 +503,9 @@ CephInitParameters ceph_argparse_early_args
     }
     else if (ceph_argparse_witharg(args, i, &val, "--name", "-n", (char*)NULL)) {
       if (!iparams.name.from_str(val)) {
-	cerr << "error parsing '" << val << "': expected string of the form TYPE.ID, "
-	     << "valid types are: " << EntityName::get_valid_types_as_str()
-	     << std::endl;
-	_exit(1);
+	      cerr << "error parsing '" << val << "': expected string of the form TYPE.ID, "
+	          << "valid types are: " << EntityName::get_valid_types_as_str() << std::endl;
+	      _exit(1);
       }
     }
     else if (ceph_argparse_flag(args, i, "--show_args", (char*)NULL)) {
@@ -559,8 +556,7 @@ bool ceph_argparse_need_usage(const std::vector<const char*>& args)
     return true;
   }
   for (auto a : args) {
-    if (strcmp(a, "-h") == 0 ||
-	strcmp(a, "--help") == 0) {
+    if (strcmp(a, "-h") == 0 || strcmp(a, "--help") == 0) {
       return true;
     }
   }
