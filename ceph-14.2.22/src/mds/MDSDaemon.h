@@ -22,7 +22,6 @@
 #include "messages/MGenericMessage.h"
 #include "messages/MMDSMap.h"
 #include "messages/MMonCommand.h"
-
 #include "common/LogClient.h"
 #include "common/Mutex.h"
 #include "common/Timer.h"
@@ -30,7 +29,6 @@
 #include "include/types.h"
 #include "mgr/MgrClient.h"
 #include "msg/Dispatcher.h"
-
 #include "Beacon.h"
 #include "MDSMap.h"
 #include "MDSRank.h"

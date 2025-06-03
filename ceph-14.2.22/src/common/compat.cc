@@ -187,8 +187,7 @@ fail:
 }
 
 #if defined(__FreeBSD__)
-int sched_setaffinity(pid_t pid, size_t cpusetsize,
-                      cpu_set_t *mask)
+int sched_setaffinity(pid_t pid, size_t cpusetsize, cpu_set_t *mask)
 {
   return 0;
 }

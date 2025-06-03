@@ -13,18 +13,13 @@
  */
 
 #include "MDSTable.h"
-
 #include "MDSRank.h"
 #include "MDLog.h"
-
 #include "osdc/Filer.h"
-
 #include "include/types.h"
-
 #include "common/config.h"
 #include "common/errno.h"
 #include "common/Finisher.h"
-
 #include "include/ceph_assert.h"
 
 

@@ -23,10 +23,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#if defined(__FreeBSD__)
-#include <sys/param.h>
-#endif
-
 #include "include/compat.h"
 
 //

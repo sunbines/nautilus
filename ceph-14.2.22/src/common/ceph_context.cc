@@ -14,14 +14,10 @@
  */
 
 #include "common/ceph_context.h"
-
 #include <mutex>
 #include <iostream>
-
 #include <pthread.h>
-
 #include <boost/algorithm/string.hpp>
-
 #include "include/mempool.h"
 #include "common/admin_socket.h"
 #include "common/code_environment.h"
@@ -32,9 +28,7 @@
 #include "common/HeartbeatMap.h"
 #include "common/errno.h"
 #include "common/Graylog.h"
-
 #include "log/Log.h"
-
 #include "auth/Crypto.h"
 #include "include/str_list.h"
 #include "common/config.h"
@@ -42,59 +36,16 @@
 #include "common/PluginRegistry.h"
 #include "common/valgrind.h"
 #include "include/spinlock.h"
-#ifndef WITH_SEASTAR
 #include "mon/MonMap.h"
-#endif
 
 using ceph::bufferlist;
 using ceph::HeartbeatMap;
 
 // for CINIT_FLAGS
 #include "common/common_init.h"
-
 #include <iostream>
 #include <pthread.h>
 
-#ifdef WITH_SEASTAR
-CephContext::CephContext()
-  : _conf{ceph::common::local_conf()},
-    _perf_counters_collection{ceph::common::local_perf_coll()},
-    _crypto_random{std::make_unique<CryptoRandom>()}
-{}
-
-// define the dtor in .cc as CryptoRandom is an incomplete type in the header
-CephContext::~CephContext()
-{}
-
-uint32_t CephContext::get_module_type() const
-{
-  return CEPH_ENTITY_TYPE_OSD;
-}
-
-CryptoRandom* CephContext::random() const
-{
-  return _crypto_random.get();
-}
-
-CephContext* CephContext::get()
-{
-  ++nref;
-  return this;
-}
-
-void CephContext::put()
-{
-  if (--nref == 0) {
-    delete this;
-  }
-}
-
-PerfCountersCollectionImpl* CephContext::get_perfcounters_collection()
-{
-  return _perf_counters_collection.get_perf_collection();
-}
-
-#else  // WITH_SEASTAR
 namespace {
 
 class LockdepObs : public md_config_obs_t {
@@ -113,8 +64,7 @@ public:
     return KEYS;
   }
 
-  void handle_conf_change(const ConfigProxy& conf,
-                          const std::set <std::string> &changed) override {
+  void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) override {
     std::unique_lock locker(lock);
     if (conf->lockdep && !m_registered) {
       lockdep_register_ceph_context(m_cct);
@@ -130,8 +80,7 @@ private:
   ceph::mutex lock;
 };
 
-class MempoolObs : public md_config_obs_t,
-		  public AdminSocketHook {
+class MempoolObs : public md_config_obs_t, public AdminSocketHook {
   CephContext *cct;
   ceph::mutex lock;
 
@@ -160,8 +109,7 @@ public:
     return KEYS;
   }
 
-  void handle_conf_change(const ConfigProxy& conf,
-                          const std::set <std::string> &changed) override {
+  void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) override {
     std::unique_lock locker(lock);
     if (changed.count("mempool_debug")) {
       mempool::set_debug_mode(cct->_conf->mempool_debug);
@@ -189,9 +137,7 @@ class CephContextServiceThread : public Thread
 {
 public:
   explicit CephContextServiceThread(CephContext *cct)
-    : _reopen_logs(false), _exit_thread(false), _cct(cct)
-  {
-  }
+    : _reopen_logs(false), _exit_thread(false), _cct(cct) {}
 
   ~CephContextServiceThread() override {}
 
@@ -260,9 +206,7 @@ class LogObs : public md_config_obs_t {
   ceph::mutex lock;
 
 public:
-  explicit LogObs(ceph::logging::Log *l)
-    : log(l), lock(ceph::make_mutex("log_obs")) {
-  }
+  explicit LogObs(ceph::logging::Log *l): log(l), lock(ceph::make_mutex("log_obs")) {}
 
   const char** get_tracked_conf_keys() const override {
     static const char *KEYS[] = {
@@ -287,8 +231,7 @@ public:
     return KEYS;
   }
 
-  void handle_conf_change(const ConfigProxy& conf,
-                          const std::set <std::string> &changed) override {
+  void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) override {
     std::unique_lock locker(lock);
     // stderr
     if (changed.count("log_to_stderr") || changed.count("err_to_stderr")) {
@@ -303,12 +246,11 @@ public:
     }
 
     // file
-    if (changed.count("log_file") ||
-	changed.count("log_to_file")) {
+    if (changed.count("log_file") || changed.count("log_to_file")) {
       if (conf->log_to_file) {
-	log->set_log_file(conf->log_file);
+	      log->set_log_file(conf->log_file);
       } else {
-	log->set_log_file({});
+	      log->set_log_file({});
       }
       log->reopen_log_file();
     }
@@ -332,9 +274,9 @@ public:
       log->set_graylog_level(l, l);
 
       if (conf->log_to_graylog || conf->err_to_graylog) {
-	log->start_graylog();
+	      log->start_graylog();
       } else if (! (conf->log_to_graylog && conf->err_to_graylog)) {
-	log->stop_graylog();
+	      log->stop_graylog();
       }
     }
 
@@ -374,14 +316,11 @@ public:
     return KEYS;
   }
 
-  void handle_conf_change(const ConfigProxy& conf,
-                          const std::set <std::string> &changed) override {
-    if (changed.count(
-	  "enable_experimental_unrecoverable_data_corrupting_features")) {
+  void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) override {
+    if (changed.count("enable_experimental_unrecoverable_data_corrupting_features")) {
       std::lock_guard lg(cct->_feature_lock);
-      get_str_set(
-	conf->enable_experimental_unrecoverable_data_corrupting_features,
-	cct->_experimental_features);
+      get_str_set(conf->enable_experimental_unrecoverable_data_corrupting_features,
+	                cct->_experimental_features);
       if (getenv("CEPH_DEV") == NULL) {
         if (!cct->_experimental_features.empty()) {
           if (cct->_experimental_features.count("*")) {
@@ -413,8 +352,7 @@ bool CephContext::check_experimental_feature_enabled(const std::string& feat,
 {
   std::unique_lock<ceph::spinlock> lg(_feature_lock);
 
-  bool enabled = (_experimental_features.count(feat) ||
-		  _experimental_features.count("*"));
+  bool enabled = (_experimental_features.count(feat) || _experimental_features.count("*"));
 
   if (enabled) {
     (*message) << "WARNING: experimental feature '" << feat << "' is enabled\n";
@@ -535,8 +473,7 @@ void CephContext::do_command(std::string_view command, const cmdmap_t& cmdmap,
       std::string var;
       std::vector<std::string> val;
 
-      if (!(cmd_getval(this, cmdmap, "var", var)) ||
-          !(cmd_getval(this, cmdmap, "val", val))) {
+      if (!(cmd_getval(this, cmdmap, "var", var)) || !(cmd_getval(this, cmdmap, "val", val))) {
         f->dump_string("error", "syntax error: 'config set <var> <value>'");
       } else {
 	// val may be multiple words
@@ -616,9 +553,7 @@ void CephContext::do_command(std::string_view command, const cmdmap_t& cmdmap,
 		         << "result is " << out->length() << " bytes" << dendl;
 }
 
-CephContext::CephContext(uint32_t module_type_,
-                         enum code_environment_t code_env,
-                         int init_flags_)
+CephContext::CephContext(uint32_t module_type_, enum code_environment_t code_env, int init_flags_)
   : nref(1),
     _conf{code_env == CODE_ENVIRONMENT_DAEMON},
     _log(NULL),
@@ -676,12 +611,8 @@ CephContext::CephContext(uint32_t module_type_,
   _admin_socket->register_command("config set", "config set name=var,type=CephString name=val,type=CephString,n=N",  _admin_hook, "config set <field> <val> [<val> ...]: set a config variable");
   _admin_socket->register_command("config unset", "config unset name=var,type=CephString",  _admin_hook, "config unset <field>: unset a config variable");
   _admin_socket->register_command("config get", "config get name=var,type=CephString", _admin_hook, "config get <field>: get the config value");
-  _admin_socket->register_command("config diff",
-      "config diff", _admin_hook,
-      "dump diff of current config and default config");
-  _admin_socket->register_command("config diff get",
-      "config diff get name=var,type=CephString", _admin_hook,
-      "dump diff get <field>: dump diff of current and default config setting <field>");
+  _admin_socket->register_command("config diff", "config diff", _admin_hook, "dump diff of current config and default config");
+  _admin_socket->register_command("config diff get", "config diff get name=var,type=CephString", _admin_hook, "dump diff get <field>: dump diff of current and default config setting <field>");
   _admin_socket->register_command("log flush", "log flush", _admin_hook, "flush log entries to log file");
   _admin_socket->register_command("log dump", "log dump", _admin_hook, "dump recent log entries to log file");
   _admin_socket->register_command("log reopen", "log reopen", _admin_hook, "reopen log file");
@@ -939,9 +870,9 @@ void CephContext::notify_pre_fork()
     auto i = associated_objs.begin();
     while (i != associated_objs.end()) {
       if (associated_objs_drop_on_fork.count(i->first.first)) {
-	i = associated_objs.erase(i);
+	      i = associated_objs.erase(i);
       } else {
-	++i;
+	      ++i;
       }
     }
     associated_objs_drop_on_fork.clear();
@@ -963,4 +894,3 @@ void CephContext::set_mon_addrs(const MonMap& mm) {
 
   set_mon_addrs(mon_addrs);
 }
-#endif	// WITH_SEASTAR

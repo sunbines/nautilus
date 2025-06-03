@@ -13,7 +13,6 @@
  */
 
 #include "common/entity_name.h"
-
 #include <sstream>
 
 using std::string;
@@ -29,20 +28,17 @@ const std::array<EntityName::str_to_entity_type_t, 6> EntityName::STR_TO_ENTITY_
   { CEPH_ENTITY_TYPE_CLIENT, "client" },
 }};
 
-const std::string& EntityName::
-to_str() const
+const std::string& EntityName::to_str() const
 {
   return type_id;
 }
 
-const char* EntityName::
-to_cstr() const
+const char* EntityName::to_cstr() const
 {
   return type_id.c_str();
 }
 
-bool EntityName::
-from_str(const string& s)
+bool EntityName::from_str(const string& s)
 {
   size_t pos = s.find('.');
 
@@ -56,8 +52,7 @@ from_str(const string& s)
   return true;
 }
 
-void EntityName::
-set(uint32_t type_, const std::string &id_)
+void EntityName::set(uint32_t type_, const std::string &id_)
 {
   type = type_;
   id = id_;
@@ -71,8 +66,7 @@ set(uint32_t type_, const std::string &id_)
   }
 }
 
-int EntityName::
-set(const std::string &type_, const std::string &id_)
+int EntityName::set(const std::string &type_, const std::string &id_)
 {
   uint32_t t = str_to_ceph_entity_type(type_.c_str());
   if (t == CEPH_ENTITY_TYPE_ANY)
@@ -81,20 +75,17 @@ set(const std::string &type_, const std::string &id_)
   return 0;
 }
 
-void EntityName::
-set_type(uint32_t type_)
+void EntityName::set_type(uint32_t type_)
 {
   set(type_, id);
 }
 
-int EntityName::
-set_type(const char *type_)
+int EntityName::set_type(const char *type_)
 {
   return set(type_, id);
 }
 
-void EntityName::
-set_id(const std::string &id_)
+void EntityName::set_id(const std::string &id_)
 {
   set(type, id_);
 }
@@ -106,32 +97,27 @@ void EntityName::set_name(entity_name_t n)
   set(n.type(), s);
 }
 
-const char* EntityName::
-get_type_str() const
+const char* EntityName::get_type_str() const
 {
   return ceph_entity_type_name(type);
 }
 
-const char *EntityName::
-get_type_name() const
+const char *EntityName::get_type_name() const
 {
   return ceph_entity_type_name(type);
 }
 
-const std::string &EntityName::
-get_id() const
+const std::string &EntityName::get_id() const
 {
   return id;
 }
 
-bool EntityName::
-has_default_id() const
+bool EntityName::has_default_id() const
 {
   return (id == "admin");
 }
 
-std::string EntityName::
-get_valid_types_as_str()
+std::string EntityName::get_valid_types_as_str()
 {
   std::ostringstream out;
   size_t i;

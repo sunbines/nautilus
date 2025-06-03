@@ -491,7 +491,7 @@ union ceph_mds_request_args_legacy {
 		__le32 max_entries;          /* how many dentries to grab */
 		__le32 max_bytes;
 		__le16 flags;
-               __le32 offset_hash;
+    __le32 offset_hash;
 	} __attribute__ ((packed)) readdir;
 	struct {
 		__le32 mode;

@@ -59,11 +59,9 @@ extern void __ceph_assertf_fail(const char *assertion, const char *file, int lin
   __attribute__ ((__noreturn__));
 extern void __ceph_assert_warn(const char *assertion, const char *file, int line, const char *function);
 
-[[noreturn]] void __ceph_abort(const char *file, int line, const char *func,
-                               const std::string& msg);
+[[noreturn]] void __ceph_abort(const char *file, int line, const char *func, const std::string& msg);
 
-[[noreturn]] void __ceph_abortf(const char *file, int line, const char *func,
-                                const char* msg, ...);
+[[noreturn]] void __ceph_abortf(const char *file, int line, const char *func, const char* msg, ...);
 
 #define _CEPH_ASSERT_VOID_CAST static_cast<void>
 
@@ -120,10 +118,9 @@ using namespace ceph;
 #else
 #define ceph_assert_always(expr)							\
   do { static const ceph::assert_data assert_data_ctx = \
-   {__STRING(expr), __FILE__, __LINE__, __CEPH_ASSERT_FUNCTION}; \
-   ((expr) \
-   ? _CEPH_ASSERT_VOID_CAST (0) \
-   : __ceph_assert_fail(assert_data_ctx)); } while(false)
+    {__STRING(expr), __FILE__, __LINE__, __CEPH_ASSERT_FUNCTION}; \
+      ((expr) ? _CEPH_ASSERT_VOID_CAST (0) : __ceph_assert_fail(assert_data_ctx)); \
+  } while(false)
 #endif
 
 // Named by analogy with printf.  Along with an expression, takes a format
@@ -132,6 +129,7 @@ using namespace ceph;
   ((expr)								\
    ? _CEPH_ASSERT_VOID_CAST (0)					\
    : __ceph_assertf_fail (__STRING(expr), __FILE__, __LINE__, __CEPH_ASSERT_FUNCTION, __VA_ARGS__))
+
 #define ceph_assertf(expr, ...)                  \
   ((expr)								\
    ? _CEPH_ASSERT_VOID_CAST (0)					\

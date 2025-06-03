@@ -19,7 +19,6 @@
 #include <atomic>
 #include <string>
 #include <pthread.h>
-
 #include "common/ceph_time.h"
 #include "RWLock.h"
 
@@ -47,8 +46,7 @@ struct heartbeat_handle_d {
   std::list<heartbeat_handle_d*>::iterator list_item;
 
   explicit heartbeat_handle_d(const std::string& n)
-    : name(n), thread_id(0), grace(0), suicide_grace(0)
-  { }
+    : name(n), thread_id(0), grace(0), suicide_grace(0) {}
 };
 
 class HeartbeatMap {
@@ -87,8 +85,7 @@ class HeartbeatMap {
   std::atomic<unsigned> m_unhealthy_workers = { 0 };
   std::atomic<unsigned> m_total_workers = { 0 };
 
-  bool _check(const heartbeat_handle_d *h, const char *who,
-	      ceph::coarse_mono_clock::rep now);
+  bool _check(const heartbeat_handle_d *h, const char *who, ceph::coarse_mono_clock::rep now);
 };
 
 }

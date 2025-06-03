@@ -20,8 +20,7 @@
 
 enum ceph_subsys_id_t {
   ceph_subsys_,   // default
-#define SUBSYS(name, log, gather) \
-  ceph_subsys_##name,
+#define SUBSYS(name, log, gather) ceph_subsys_##name,
 #define DEFAULT_SUBSYS(log, gather)
 #include "common/subsys.h"
 #undef SUBSYS
@@ -72,10 +71,8 @@ constexpr static std::size_t strlen_ct(const char* const s) {
 
 constexpr static std::size_t ceph_subsys_max_name_length() {
   return std::max({
-#define SUBSYS(name, log, gather) \
-  strlen_ct(#name),
-#define DEFAULT_SUBSYS(log, gather) \
-  strlen_ct("none"),
+#define SUBSYS(name, log, gather) strlen_ct(#name),
+#define DEFAULT_SUBSYS(log, gather) strlen_ct("none"),
 #include "common/subsys.h"
 #undef SUBSYS
 #undef DEFAULT_SUBSYS

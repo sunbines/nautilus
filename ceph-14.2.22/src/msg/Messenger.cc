@@ -8,11 +8,8 @@
 
 #include "Messenger.h"
 
-#include "msg/simple/SimpleMessenger.h"
 #include "msg/async/AsyncMessenger.h"
-#ifdef HAVE_XIO
-#include "msg/xio/XioMessenger.h"
-#endif
+
 
 Messenger *Messenger::create_client_messenger(CephContext *cct, string lname)
 {
@@ -26,19 +23,9 @@ Messenger *Messenger::create(CephContext *cct, const string &type,
 			     entity_name_t name, string lname,
 			     uint64_t nonce, uint64_t cflags)
 {
-  int r = -1;
-  if (type == "random") {
-    r = ceph::util::generate_random_number(0, 1);
-  }
-  if (r == 0 || type == "simple")
-    return new SimpleMessenger(cct, name, std::move(lname), nonce);
-  else if (r == 1 || type.find("async") != std::string::npos)
+  if (type == "random"|| type.find("async") != std::string::npos)
     return new AsyncMessenger(cct, name, type, std::move(lname), nonce);
-#ifdef HAVE_XIO
-  else if ((type == "xio") &&
-	   cct->check_experimental_feature_enabled("ms-type-xio"))
-    return new XioMessenger(cct, name, std::move(lname), nonce, cflags);
-#endif
+
   lderr(cct) << "unrecognized ms_type '" << type << "'" << dendl;
   return nullptr;
 }
@@ -63,8 +50,7 @@ Messenger::Messenger(CephContext *cct_, entity_name_t w)
   auth_registry.refresh_config();
 }
 
-void Messenger::set_endpoint_addr(const entity_addr_t& a,
-                                  const entity_name_t &name)
+void Messenger::set_endpoint_addr(const entity_addr_t& a, const entity_name_t &name)
 {
   size_t hostlen;
   if (a.get_family() == AF_INET)
@@ -76,8 +62,7 @@ void Messenger::set_endpoint_addr(const entity_addr_t& a,
 
   if (hostlen) {
     char buf[NI_MAXHOST] = { 0 };
-    getnameinfo(a.get_sockaddr(), hostlen, buf, sizeof(buf),
-                NULL, 0, NI_NUMERICHOST);
+    getnameinfo(a.get_sockaddr(), hostlen, buf, sizeof(buf), NULL, 0, NI_NUMERICHOST);
 
     trace_endpoint.copy_ip(buf);
   }

@@ -16,9 +16,7 @@
 #include "mds/mdstypes.h"
 #include "mds/CInode.h"
 #include "mds/MDCache.h"
-
 #include "PurgeQueue.h"
-
 #include <string.h>
 
 #define dout_context cct

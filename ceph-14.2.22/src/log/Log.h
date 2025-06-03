@@ -5,17 +5,14 @@
 #define __CEPH_LOG_LOG_H
 
 #include <boost/circular_buffer.hpp>
-
 #include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <queue>
 #include <string>
 #include <string_view>
-
 #include "common/Thread.h"
 #include "common/likely.h"
-
 #include "log/Entry.h"
 
 namespace ceph {

@@ -37,13 +37,11 @@ class md_config_cacher_t : public md_config_obs_t {
   }
 
 public:
-  md_config_cacher_t(ConfigProxy& conf,
-                     const char* const option_name)
+  md_config_cacher_t(ConfigProxy& conf, const char* const option_name)
     : conf(conf),
       option_name(option_name) {
     conf.add_observer(this);
-    std::atomic_init(&value_cache,
-                     conf.get_val<ValueT>(option_name));
+    std::atomic_init(&value_cache, conf.get_val<ValueT>(option_name));
   }
 
   ~md_config_cacher_t() {

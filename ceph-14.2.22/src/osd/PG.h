@@ -3058,9 +3058,7 @@ protected:
 
   std::string get_corrupt_pg_log_name() const;
 
-  void update_snap_map(
-    const vector<pg_log_entry_t> &log_entries,
-    ObjectStore::Transaction& t);
+  void update_snap_map(const vector<pg_log_entry_t> &log_entries, ObjectStore::Transaction& t);
 
   void filter_snapc(vector<snapid_t> &snaps);
 

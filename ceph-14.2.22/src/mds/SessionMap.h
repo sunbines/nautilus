@@ -19,7 +19,6 @@
 using std::set;
 
 #include "include/unordered_map.h"
-
 #include "include/Context.h"
 #include "include/xlist.h"
 #include "include/elist.h"

@@ -81,11 +81,9 @@ static int chown_path(const std::string &pathname, const uid_t owner, const gid_
   return r;
 }
 
-void global_pre_init(
-  const std::map<std::string,std::string> *defaults,
-  std::vector < const char* >& args,
-  uint32_t module_type, code_environment_t code_env,
-  int flags)
+void global_pre_init(const std::map<std::string,std::string> *defaults,
+                     std::vector < const char* >& args, uint32_t module_type, 
+                     code_environment_t code_env, int flags)
 {
   std::string conf_file_list;
   std::string cluster = "";
@@ -94,16 +92,14 @@ void global_pre_init(
   env_to_vec(args);
 
   CephInitParameters iparams = ceph_argparse_early_args(
-    args, module_type,
-    &cluster, &conf_file_list);
+    args, module_type, &cluster, &conf_file_list);
 
   CephContext *cct = common_preinit(iparams, code_env, flags);
   cct->_conf->cluster = cluster;
   global_init_set_globals(cct);
   auto& conf = cct->_conf;
 
-  if (flags & (CINIT_FLAG_NO_DEFAULT_CONFIG_FILE|
-	       CINIT_FLAG_NO_MON_CONFIG)) {
+  if (flags & (CINIT_FLAG_NO_DEFAULT_CONFIG_FILE | CINIT_FLAG_NO_MON_CONFIG)) {
     conf->no_mon_config = true;
   }
 
@@ -114,8 +110,7 @@ void global_pre_init(
     }
   }
 
-  int ret = conf.parse_config_files(c_str_or_null(conf_file_list),
-				    &cerr, flags);
+  int ret = conf.parse_config_files(c_str_or_null(conf_file_list), &cerr, flags);
   if (ret == -EDOM) {
     cct->_log->flush();
     cerr << "global_init: error parsing config file." << std::endl;
@@ -124,12 +119,12 @@ void global_pre_init(
   else if (ret == -ENOENT) {
     if (!(flags & CINIT_FLAG_NO_DEFAULT_CONFIG_FILE)) {
       if (conf_file_list.length()) {
-	cct->_log->flush();
-	cerr << "global_init: unable to open config file from search list "
-	     << conf_file_list << std::endl;
+	      cct->_log->flush();
+	      cerr << "global_init: unable to open config file from search list "
+             << conf_file_list << std::endl;
         _exit(1);
       } else {
-	cerr << "did not load config file, using default settings." << std::endl;
+	      cerr << "did not load config file, using default settings." << std::endl;
       }
     }
   }
@@ -159,8 +154,7 @@ void global_pre_init(
 boost::intrusive_ptr<CephContext>
 global_init(const std::map<std::string,std::string> *defaults,
 	    std::vector < const char* >& args,
-	    uint32_t module_type, code_environment_t code_env,
-	    int flags,
+	    uint32_t module_type, code_environment_t code_env, int flags,
 	    const char *data_dir_option, bool run_pre_init)
 {
   // Ensure we're not calling the global init functions multiple times.
@@ -206,8 +200,7 @@ global_init(const std::map<std::string,std::string> *defaults,
       cerr << "ignoring --setgroup " << g_conf()->setgroup
 	   << " since I am not root" << std::endl;
     }
-  } else if (g_conf()->setgroup.length() ||
-             g_conf()->setuser.length()) {
+  } else if (g_conf()->setgroup.length() || g_conf()->setuser.length()) {
     uid_t uid = 0;  // zero means no change; we can only drop privs here.
     gid_t gid = 0;
     std::string uid_string;
@@ -222,11 +215,10 @@ global_init(const std::map<std::string,std::string> *defaults,
       if (uid) {
         getpwuid_r(uid, &pa, buf, sizeof(buf), &p);
       } else {
-	getpwnam_r(g_conf()->setuser.c_str(), &pa, buf, sizeof(buf), &p);
+	      getpwnam_r(g_conf()->setuser.c_str(), &pa, buf, sizeof(buf), &p);
         if (!p) {
-	  cerr << "unable to look up user '" << g_conf()->setuser << "'"
-	       << std::endl;
-	  exit(1);
+	        cerr << "unable to look up user '" << g_conf()->setuser << "'" << std::endl;
+	        exit(1);
         }
 
         uid = p->pw_uid;
@@ -241,30 +233,28 @@ global_init(const std::map<std::string,std::string> *defaults,
     if (g_conf()->setgroup.length() > 0) {
       gid = atoi(g_conf()->setgroup.c_str());
       if (!gid) {
-	char buf[4096];
-	struct group gr;
-	struct group *g = 0;
-	getgrnam_r(g_conf()->setgroup.c_str(), &gr, buf, sizeof(buf), &g);
-	if (!g) {
-	  cerr << "unable to look up group '" << g_conf()->setgroup << "'"
-	       << ": " << cpp_strerror(errno) << std::endl;
-	  exit(1);
-	}
-	gid = g->gr_gid;
-	gid_string = g_conf()->setgroup;
+	      char buf[4096];
+	      struct group gr;
+	      struct group *g = 0;
+	      getgrnam_r(g_conf()->setgroup.c_str(), &gr, buf, sizeof(buf), &g);
+	      if (!g) {
+	        cerr << "unable to look up group '" << g_conf()->setgroup << "'"
+	             << ": " << cpp_strerror(errno) << std::endl;
+	        exit(1);
+	      }
+	      gid = g->gr_gid;
+	      gid_string = g_conf()->setgroup;
       }
     }
-    if ((uid || gid) &&
-	g_conf()->setuser_match_path.length()) {
+    if ((uid || gid) && g_conf()->setuser_match_path.length()) {
       // induce early expansion of setuser_match_path config option
       string match_path = g_conf()->setuser_match_path;
       g_conf().early_expand_meta(match_path, &cerr);
       struct stat st;
       int r = ::stat(match_path.c_str(), &st);
       if (r < 0) {
-	cerr << "unable to stat setuser_match_path "
-	     << g_conf()->setuser_match_path
-	     << ": " << cpp_strerror(errno) << std::endl;
+	      cerr << "unable to stat setuser_match_path " << g_conf()->setuser_match_path
+	           << ": " << cpp_strerror(errno) << std::endl;
 	exit(1);
       }
       if ((uid && uid != st.st_uid) ||
@@ -369,9 +359,7 @@ global_init(const std::map<std::string,std::string> *defaults,
 	       g_ceph_context->get_set_gid(),
 	       g_ceph_context->get_set_uid_string(),
 	       g_ceph_context->get_set_gid_string());
-    g_ceph_context->_log->chown_log_file(
-      g_ceph_context->get_set_uid(),
-      g_ceph_context->get_set_gid());
+    g_ceph_context->_log->chown_log_file(g_ceph_context->get_set_uid(), g_ceph_context->get_set_gid());
   }
 
   // Now we're ready to complain about config file parse errors
@@ -464,8 +452,7 @@ int reopen_as_null(CephContext *cct, int fd)
   int newfd = open("/dev/null", O_RDONLY|O_CLOEXEC);
   if (newfd < 0) {
     int err = errno;
-    lderr(cct) << __func__ << " failed to open /dev/null: " << cpp_strerror(err)
-	       << dendl;
+    lderr(cct) << __func__ << " failed to open /dev/null: " << cpp_strerror(err) << dendl;
     return -1;
   }
   // atomically dup newfd to target fd.  target fd is implicitly closed if

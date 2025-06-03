@@ -17,39 +17,30 @@
 #include "events/ESubtreeMap.h"
 #include "events/ESession.h"
 #include "events/ESessions.h"
-
 #include "events/EMetaBlob.h"
 #include "events/EResetJournal.h"
 #include "events/ENoOp.h"
-
 #include "events/EUpdate.h"
 #include "events/ESlaveUpdate.h"
 #include "events/EOpen.h"
 #include "events/ECommitted.h"
-
 #include "events/EExport.h"
 #include "events/EImportStart.h"
 #include "events/EImportFinish.h"
 #include "events/EFragment.h"
-
 #include "events/ETableClient.h"
 #include "events/ETableServer.h"
-
 #include "include/stringify.h"
-
 #include "LogSegment.h"
-
 #include "MDSRank.h"
 #include "MDLog.h"
 #include "MDCache.h"
 #include "Server.h"
 #include "Migrator.h"
 #include "Mutation.h"
-
 #include "InoTable.h"
 #include "MDSTableClient.h"
 #include "MDSTableServer.h"
-
 #include "Locker.h"
 
 #define dout_context g_ceph_context

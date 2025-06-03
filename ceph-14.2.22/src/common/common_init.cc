@@ -28,9 +28,7 @@
 #define _STR(x) #x
 #define STRINGIFY(x) _STR(x)
 
-#ifndef WITH_SEASTAR
-CephContext *common_preinit(const CephInitParameters &iparams,
-			    enum code_environment_t code_env, int flags)
+CephContext *common_preinit(const CephInitParameters &iparams, enum code_environment_t code_env, int flags)
 {
   // set code environment
   ANNOTATE_BENIGN_RACE_SIZED(&g_code_env, sizeof(g_code_env), "g_code_env");
@@ -56,12 +54,10 @@ CephContext *common_preinit(const CephInitParameters &iparams,
 
   if ((flags & CINIT_FLAG_UNPRIVILEGED_DAEMON_DEFAULTS)) {
     // make this unique despite multiple instances by the same name.
-    conf.set_val_default("admin_socket",
-			  "$run_dir/$cluster-$name.$pid.$cctid.asok");
+    conf.set_val_default("admin_socket", "$run_dir/$cluster-$name.$pid.$cctid.asok");
   }
 
-  if (code_env == CODE_ENVIRONMENT_LIBRARY ||
-      code_env == CODE_ENVIRONMENT_UTILITY_NODOUT) {
+  if (code_env == CODE_ENVIRONMENT_LIBRARY || code_env == CODE_ENVIRONMENT_UTILITY_NODOUT) {
     conf.set_val_default("log_to_stderr", "false");
     conf.set_val_default("err_to_stderr", "false");
     conf.set_val_default("log_flush_on_exit", "false");
@@ -69,33 +65,27 @@ CephContext *common_preinit(const CephInitParameters &iparams,
 
   return cct;
 }
-#endif	// #ifndef WITH_SEASTAR
 
-void complain_about_parse_errors(CephContext *cct,
-				 std::deque<std::string> *parse_errors)
+void complain_about_parse_errors(CephContext *cct, std::deque<std::string> *parse_errors)
 {
   if (parse_errors->empty())
     return;
   lderr(cct) << "Errors while parsing config file!" << dendl;
   int cur_err = 0;
   static const int MAX_PARSE_ERRORS = 20;
-  for (std::deque<std::string>::const_iterator p = parse_errors->begin();
-       p != parse_errors->end(); ++p)
+  for (std::deque<std::string>::const_iterator p = parse_errors->begin(); p != parse_errors->end(); ++p)
   {
     lderr(cct) << *p << dendl;
     if (cur_err == MAX_PARSE_ERRORS) {
-      lderr(cct) << "Suppressed " << (parse_errors->size() - MAX_PARSE_ERRORS)
-	   << " more errors." << dendl;
+      lderr(cct) << "Suppressed " << (parse_errors->size() - MAX_PARSE_ERRORS) << " more errors." << dendl;
       break;
     }
     ++cur_err;
   }
 }
 
-#ifndef WITH_SEASTAR
 
-/* Please be sure that this can safely be called multiple times by the
- * same application. */
+/* Please be sure that this can safely be called multiple times by the same application. */
 void common_init_finish(CephContext *cct)
 {
   // only do this once per cct
@@ -114,8 +104,7 @@ void common_init_finish(CephContext *cct)
   if (!(flags & CINIT_FLAG_NO_DAEMON_ACTIONS))
     cct->start_service_thread();
 
-  if ((flags & CINIT_FLAG_DEFER_DROP_PRIVILEGES) &&
-      (cct->get_set_uid() || cct->get_set_gid())) {
+  if ((flags & CINIT_FLAG_DEFER_DROP_PRIVILEGES) && (cct->get_set_uid() || cct->get_set_gid())) {
     cct->get_admin_socket()->chown(cct->get_set_uid(), cct->get_set_gid());
   }
 
@@ -138,5 +127,3 @@ void common_init_finish(CephContext *cct)
     }
   }
 }
-
-#endif	// #ifndef WITH_SEASTAR

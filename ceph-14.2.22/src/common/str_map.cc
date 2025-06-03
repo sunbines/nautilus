@@ -148,7 +148,7 @@ int get_conf_str_map_helper(
   }
 
   if (r >= 0 && m->size() == 1) {
-    map<string,string>::iterator p = m->begin();
+    map<string, string>::iterator p = m->begin();
     if (p->second.empty()) {
       string s = p->first;
       m->erase(s);

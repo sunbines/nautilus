@@ -199,8 +199,7 @@ Monitor::Monitor(CephContext* cct_, string nm, MonitorDBStore *s,
         2. The default_client_keytab_name profile variable in [libdefaults].
         3. The hardcoded default, DEFCKTNAME.
     */
-    const int32_t set_result(setenv("KRB5_CLIENT_KTNAME", 
-                                    gss_ktfile_client.c_str(), 1));
+    const int32_t set_result(setenv("KRB5_CLIENT_KTNAME", gss_ktfile_client.c_str(), 1));
     ceph_assert(set_result == 0);
   }
 
@@ -527,8 +526,7 @@ const char** Monitor::get_tracked_conf_keys() const
   return KEYS;
 }
 
-void Monitor::handle_conf_change(const ConfigProxy& conf,
-                                 const std::set<std::string> &changed)
+void Monitor::handle_conf_change(const ConfigProxy& conf, const std::set<std::string> &changed)
 {
   sanitize_options();
 
@@ -800,31 +798,31 @@ int Monitor::preinit()
   // unlock while registering to avoid mon_lock -> admin socket lock dependency.
   lock.Unlock();
   r = admin_socket->register_command("mon_status", "mon_status", admin_hook,
-				     "show current monitor status");
+				                             "show current monitor status");
   ceph_assert(r == 0);
   r = admin_socket->register_command("quorum_status", "quorum_status",
-				     admin_hook, "show current quorum status");
+				                              admin_hook, "show current quorum status");
   ceph_assert(r == 0);
   r = admin_socket->register_command("sync_force",
-				     "sync_force name=validate,"
-				     "type=CephChoices,"
-			             "strings=--yes-i-really-mean-it",
-				     admin_hook,
-				     "force sync of and clear monitor store");
+                                      "sync_force name=validate,"
+                                      "type=CephChoices,"
+                                            "strings=--yes-i-really-mean-it",
+                                      admin_hook,
+                                      "force sync of and clear monitor store");
   ceph_assert(r == 0);
   r = admin_socket->register_command("add_bootstrap_peer_hint",
-				     "add_bootstrap_peer_hint name=addr,"
-				     "type=CephIPAddr",
-				     admin_hook,
-				     "add peer address as potential bootstrap"
-				     " peer for cluster bringup");
+                                     "add_bootstrap_peer_hint name=addr,"
+                                     "type=CephIPAddr",
+                                     admin_hook,
+                                     "add peer address as potential bootstrap"
+                                     " peer for cluster bringup");
   ceph_assert(r == 0);
   r = admin_socket->register_command("add_bootstrap_peer_hintv",
-				     "add_bootstrap_peer_hintv name=addrv,"
-				     "type=CephString",
-				     admin_hook,
-				     "add peer address vector as potential bootstrap"
-				     " peer for cluster bringup");
+                                     "add_bootstrap_peer_hintv name=addrv,"
+                                     "type=CephString",
+                                     admin_hook,
+                                     "add peer address vector as potential bootstrap"
+                                     " peer for cluster bringup");
   ceph_assert(r == 0);
   r = admin_socket->register_command("quorum enter", "quorum enter",
                                      admin_hook,
