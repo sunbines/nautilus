@@ -6342,8 +6342,7 @@ bool PG::old_peering_msg(epoch_t reply_epoch, epoch_t query_epoch)
   if (last_peering_reset > reply_epoch ||
       last_peering_reset > query_epoch) {
     dout(10) << "old_peering_msg reply_epoch " << reply_epoch << " query_epoch " << query_epoch
-	     << " last_peering_reset " << last_peering_reset
-	     << dendl;
+	     << " last_peering_reset " << last_peering_reset << dendl;
     return true;
   }
   return false;

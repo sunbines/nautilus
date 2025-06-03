@@ -283,8 +283,8 @@ std::ostream& operator<<(std::ostream &out, const nest_info_t &n);
 
 
 struct vinodeno_t {
-  inodeno_t ino;
-  snapid_t snapid;
+  inodeno_t ino; // inode 编号
+  snapid_t snapid; // 快照编号
   vinodeno_t() {}
   vinodeno_t(inodeno_t i, snapid_t s) : ino(i), snapid(s) {}
 

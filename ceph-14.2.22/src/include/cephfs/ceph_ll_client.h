@@ -107,8 +107,7 @@ typedef void (*client_ino_callback_t)(void *handle, vinodeno_t ino,
 
 /* dentry invalidation */
 typedef void (*client_dentry_callback_t)(void *handle, vinodeno_t dirino,
-					 vinodeno_t ino, const char *name,
-					 size_t len);
+					 vinodeno_t ino, const char *name, size_t len);
 
 /* remount entire fs */
 typedef int (*client_remount_callback_t)(void *handle);

@@ -10,7 +10,6 @@
 
 #include "common/likely.h"
 #include "common/subsys_types.h"
-
 #include "include/ceph_assert.h"
 
 namespace ceph {
@@ -94,16 +93,14 @@ public:
   {
     ceph_assert(subsys < m_subsys.size());
     m_subsys[subsys].log_level = log;
-    m_gather_levels[subsys] = \
-      std::max(log, m_subsys[subsys].gather_level);
+    m_gather_levels[subsys] = std::max(log, m_subsys[subsys].gather_level);
   }
 
   void set_gather_level(unsigned subsys, uint8_t gather)
   {
     ceph_assert(subsys < m_subsys.size());
     m_subsys[subsys].gather_level = gather;
-    m_gather_levels[subsys] = \
-      std::max(m_subsys[subsys].log_level, gather);
+    m_gather_levels[subsys] = std::max(m_subsys[subsys].log_level, gather);
   }
 };
 

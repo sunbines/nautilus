@@ -130,18 +130,17 @@ struct Option {
     }
   };
 
-  using value_t = boost::variant<
-    boost::blank,
-    std::string,
-    uint64_t,
-    int64_t,
-    double,
-    bool,
-    entity_addr_t,
-    entity_addrvec_t,
-    std::chrono::seconds,
-    size_t,
-    uuid_d>;
+  using value_t = boost::variant<boost::blank,
+                                 std::string,
+                                 uint64_t,
+                                 int64_t,
+                                 double,
+                                 bool,
+                                 entity_addr_t,
+                                 entity_addrvec_t,
+                                 std::chrono::seconds,
+                                 size_t,
+                                 uuid_d>;
   const std::string name;
   const type_t type;
   const level_t level;

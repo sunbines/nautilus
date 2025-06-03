@@ -20,7 +20,21 @@ class dir_result_t;
 
 struct MetaRequest {
 private:
-  InodeRef _inode, _old_inode, _other_inode;
+  // 表示主要涉及的 inode，通常是这次元数据操作的目标 inode。
+  // 例如，对于 unlink(path) 操作来说，它可能是被删除的文件的 inode。
+  InodeRef _inode;
+  // 通常用于重命名或移动操作中，表示源路径对应的 inode。
+  // 例如：在 rename(path1, path2) 中，_old_inode 就是 path1 对应的 inode。
+  InodeRef _old_inode;
+  // 可选字段，表示与此次操作相关的其他 inode。
+  // 在一些双路径操作中，比如 rename，可能涉及两个 inode：一个是旧的（源），一个是新的（目标）目录。
+  // 它也可能是目标路径的父目录，或是冲突检测需要的 inode。
+  InodeRef _other_inode;
+//   用于路径2 的目录项指针，即 path2。
+
+// 典型场景是 rename(path1, path2)，此时 path1 对应 _old_dentry。
+
+// 通常与 _old_inode 关联。
   Dentry *_dentry; //associated with path
   Dentry *_old_dentry; //associated with path2
   int abort_rc;

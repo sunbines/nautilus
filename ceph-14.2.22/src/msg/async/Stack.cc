@@ -20,12 +20,6 @@
 #include "common/Cond.h"
 #include "common/errno.h"
 #include "PosixStack.h"
-#ifdef HAVE_RDMA
-#include "rdma/RDMAStack.h"
-#endif
-#ifdef HAVE_DPDK
-#include "dpdk/DPDKStack.h"
-#endif
 
 #include "common/dout.h"
 #include "include/ceph_assert.h"
@@ -67,14 +61,6 @@ std::shared_ptr<NetworkStack> NetworkStack::create(CephContext *c, const string 
 {
   if (t == "posix")
     return std::make_shared<PosixNetworkStack>(c, t);
-#ifdef HAVE_RDMA
-  else if (t == "rdma")
-    return std::make_shared<RDMAStack>(c, t);
-#endif
-#ifdef HAVE_DPDK
-  else if (t == "dpdk")
-    return std::make_shared<DPDKStack>(c, t);
-#endif
 
   lderr(c) << __func__ << " ms_async_transport_type " << t <<
     " is not supported! " << dendl;
@@ -86,14 +72,6 @@ Worker* NetworkStack::create_worker(CephContext *c, const string &type, unsigned
 {
   if (type == "posix")
     return new PosixWorker(c, i);
-#ifdef HAVE_RDMA
-  else if (type == "rdma")
-    return new RDMAWorker(c, i);
-#endif
-#ifdef HAVE_DPDK
-  else if (type == "dpdk")
-    return new DPDKWorker(c, i);
-#endif
 
   lderr(c) << __func__ << " ms_async_transport_type " << type <<
     " is not supported! " << dendl;

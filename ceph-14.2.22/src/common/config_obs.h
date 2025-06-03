@@ -17,7 +17,6 @@
 
 #include <set>
 #include <string>
-
 #include "common/config_fwd.h"
 
 namespace ceph {
@@ -37,11 +36,9 @@ public:
    * Note that it is not possible to change the set of tracked keys without re-subscribing. */
   virtual const char** get_tracked_conf_keys() const = 0;
   /// React to a configuration change.
-  virtual void handle_conf_change(const ConfigProxy& conf,
-				  const std::set <std::string> &changed) = 0;
+  virtual void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) = 0;
   /// Unused for now
-  virtual void handle_subsys_change(const ConfigProxy& conf,
-				    const std::set<int>& changed) { }
+  virtual void handle_subsys_change(const ConfigProxy& conf, const std::set<int>& changed) { }
 };
 }
 

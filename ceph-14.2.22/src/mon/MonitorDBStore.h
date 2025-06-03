@@ -22,7 +22,6 @@
 #include <sstream>
 #include <fstream>
 #include "kv/KeyValueDB.h"
-
 #include "include/ceph_assert.h"
 #include "common/Formatter.h"
 #include "common/Finisher.h"

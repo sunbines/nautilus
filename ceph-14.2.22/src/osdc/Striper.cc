@@ -106,8 +106,7 @@ void Striper::file_to_extents(
 		   << stripeno << " stripepos " << stripepos << " objectsetno "
 		   << objectsetno << " objectno " << objectno
 		   << " block_start " << block_start << " block_off "
-		   << block_off << " " << x_offset << "~" << x_len
-		   << dendl;
+		   << block_off << " " << x_offset << "~" << x_len << dendl;
 
     ObjectExtent *ex = 0;
     vector<ObjectExtent>& exv = object_extents[oid];
@@ -133,8 +132,7 @@ void Striper::file_to_extents(
     ex->buffer_extents.push_back(make_pair(cur - offset + buffer_offset,
 					   x_len));
 
-    ldout(cct, 15) << "file_to_extents  " << *ex << " in " << ex->oloc
-		   << dendl;
+    ldout(cct, 15) << "file_to_extents  " << *ex << " in " << ex->oloc << dendl;
     // ldout(cct, 0) << "map: ino " << ino << " oid " << ex.oid << " osd "
     //		  << ex.osd << " offset " << ex.offset << " len " << ex.len
     //		  << " ... left " << left << dendl;

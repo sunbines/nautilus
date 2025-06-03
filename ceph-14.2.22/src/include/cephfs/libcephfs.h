@@ -971,8 +971,7 @@ int ceph_open(struct ceph_mount_info *cmount, const char *path, int flags, mode_
  * @returns a non-negative file descriptor number on success or a negative error code on failure.
  */
 int ceph_open_layout(struct ceph_mount_info *cmount, const char *path, int flags,
- 		     mode_t mode, int stripe_unit, int stripe_count, int object_size,
- 		     const char *data_pool);
+ 		     mode_t mode, int stripe_unit, int stripe_count, int object_size, const char *data_pool);
 
 /**
  * Close the open file.
@@ -1034,8 +1033,7 @@ int ceph_preadv(struct ceph_mount_info *cmount, int fd, const struct iovec *iov,
  *        function writes to the current offset of the file descriptor.
  * @returns the number of bytes written, or a negative error code
  */
-int ceph_write(struct ceph_mount_info *cmount, int fd, const char *buf, int64_t size,
-	       int64_t offset);
+int ceph_write(struct ceph_mount_info *cmount, int fd, const char *buf, int64_t size, int64_t offset);
 
 /**
  * Write data to a file.
@@ -1048,8 +1046,7 @@ int ceph_write(struct ceph_mount_info *cmount, int fd, const char *buf, int64_t 
  *        function writes to the current offset of the file descriptor.
  * @returns the number of bytes written, or a negative error code
  */
-int ceph_pwritev(struct ceph_mount_info *cmount, int fd, const struct iovec *iov, int iovcnt,
-           int64_t offset);
+int ceph_pwritev(struct ceph_mount_info *cmount, int fd, const struct iovec *iov, int iovcnt, int64_t offset);
 
 /**
  * Truncate a file to the given size.
@@ -1087,8 +1084,7 @@ int ceph_fsync(struct ceph_mount_info *cmount, int fd, int syncdataonly);
  * @param length the length of the range.
  * @return 0 on success or a negative error code on failure.
  */
-int ceph_fallocate(struct ceph_mount_info *cmount, int fd, int mode,
-	                      int64_t offset, int64_t length);
+int ceph_fallocate(struct ceph_mount_info *cmount, int fd, int mode, int64_t offset, int64_t length);
 
 /**
  * Enable/disable lazyio for the file.
@@ -1113,7 +1109,8 @@ int ceph_lazyio_propagate(struct ceph_mount_info *cmount, int fd, int64_t offset
 
 
 /**
- * Flushes the write buffer for the file and invalidate the read cache. This allows a subsequent read operation to read and cache data directly from the file and hence everyone's propagated writes would be visible. 
+ * Flushes the write buffer for the file and invalidate the read cache. This allows a subsequent read operation to 
+ * read and cache data directly from the file and hence everyone's propagated writes would be visible. 
  *
  * @param cmount the ceph mount handle to use for performing the fsync.
  * @param fd the file descriptor of the file to sync.
@@ -1524,8 +1521,7 @@ int ceph_get_file_extent_osds(struct ceph_mount_info *cmount, int fd,
  * @returns the amount of bytes written into the buffer, or -ERANGE if the
  * array is not large enough.
  */
-int ceph_get_osd_crush_location(struct ceph_mount_info *cmount,
-    int osd, char *path, size_t len);
+int ceph_get_osd_crush_location(struct ceph_mount_info *cmount, int osd, char *path, size_t len);
 
 /**
  * Get the network address of an OSD.
@@ -1535,8 +1531,7 @@ int ceph_get_osd_crush_location(struct ceph_mount_info *cmount,
  * @param addr the OSD network address.
  * @returns zero on success, other returns a negative error code.
  */
-int ceph_get_osd_addr(struct ceph_mount_info *cmount, int osd,
-    struct sockaddr_storage *addr);
+int ceph_get_osd_addr(struct ceph_mount_info *cmount, int osd, struct sockaddr_storage *addr);
 
 /**
  * Get the file layout stripe unit granularity.
@@ -1599,16 +1594,10 @@ int ceph_debug_get_fd_caps(struct ceph_mount_info *cmount, int fd);
 int ceph_debug_get_file_caps(struct ceph_mount_info *cmount, const char *path);
 
 /* Low Level */
-struct Inode *ceph_ll_get_inode(struct ceph_mount_info *cmount,
-				vinodeno_t vino);
+struct Inode *ceph_ll_get_inode(struct ceph_mount_info *cmount, vinodeno_t vino);
 
-int ceph_ll_lookup_vino(struct ceph_mount_info *cmount, vinodeno_t vino,
-			Inode **inode);
-
-int ceph_ll_lookup_inode(
-    struct ceph_mount_info *cmount,
-    struct inodeno_t ino,
-    Inode **inode);
+int ceph_ll_lookup_vino(struct ceph_mount_info *cmount, vinodeno_t vino, Inode **inode);
+int ceph_ll_lookup_inode(struct ceph_mount_info *cmount, struct inodeno_t ino, Inode **inode);
 
 /**
  * Get the root inode of FS. Increase counter of references for root Inode. You must call ceph_ll_forget for it!
@@ -1617,32 +1606,25 @@ int ceph_ll_lookup_inode(
  * @param parent pointer to pointer to Inode struct. Pointer to root inode will be returned
  * @returns 0 if all good
  */
-int ceph_ll_lookup_root(struct ceph_mount_info *cmount,
-                  Inode **parent);
+int ceph_ll_lookup_root(struct ceph_mount_info *cmount, Inode **parent);
 int ceph_ll_lookup(struct ceph_mount_info *cmount, Inode *parent,
 		   const char *name, Inode **out, struct ceph_statx *stx,
 		   unsigned want, unsigned flags, const UserPerm *perms);
 int ceph_ll_put(struct ceph_mount_info *cmount, struct Inode *in);
-int ceph_ll_forget(struct ceph_mount_info *cmount, struct Inode *in,
-		   int count);
+int ceph_ll_forget(struct ceph_mount_info *cmount, struct Inode *in, int count);
 int ceph_ll_walk(struct ceph_mount_info *cmount, const char* name, Inode **i,
-		 struct ceph_statx *stx, unsigned int want, unsigned int flags,
-		 const UserPerm *perms);
+		 struct ceph_statx *stx, unsigned int want, unsigned int flags, const UserPerm *perms);
 int ceph_ll_getattr(struct ceph_mount_info *cmount, struct Inode *in,
-		    struct ceph_statx *stx, unsigned int want, unsigned int flags,
-		    const UserPerm *perms);
+		    struct ceph_statx *stx, unsigned int want, unsigned int flags, const UserPerm *perms);
 int ceph_ll_setattr(struct ceph_mount_info *cmount, struct Inode *in,
 		    struct ceph_statx *stx, int mask, const UserPerm *perms);
 int ceph_ll_open(struct ceph_mount_info *cmount, struct Inode *in, int flags,
 		 struct Fh **fh, const UserPerm *perms);
-off_t ceph_ll_lseek(struct ceph_mount_info *cmount, struct Fh* filehandle,
-		     off_t offset, int whence);
+off_t ceph_ll_lseek(struct ceph_mount_info *cmount, struct Fh* filehandle, off_t offset, int whence);
 int ceph_ll_read(struct ceph_mount_info *cmount, struct Fh* filehandle,
 		 int64_t off, uint64_t len, char* buf);
-int ceph_ll_fsync(struct ceph_mount_info *cmount, struct Fh *fh,
-		  int syncdataonly);
-int ceph_ll_sync_inode(struct ceph_mount_info *cmount, struct Inode *in,
-		  int syncdataonly);
+int ceph_ll_fsync(struct ceph_mount_info *cmount, struct Fh *fh, int syncdataonly);
+int ceph_ll_sync_inode(struct ceph_mount_info *cmount, struct Inode *in, int syncdataonly);
 int ceph_ll_fallocate(struct ceph_mount_info *cmount, struct Fh *fh,
 		      int mode, int64_t offset, int64_t length);
 int ceph_ll_write(struct ceph_mount_info *cmount, struct Fh* filehandle,
@@ -1665,14 +1647,12 @@ int ceph_ll_iclose(struct ceph_mount_info *cmount, struct Inode *in, int mode);
  * @returns size of returned buffer. Negative number in error case
  */
 int ceph_ll_getxattr(struct ceph_mount_info *cmount, struct Inode *in,
-		     const char *name, void *value, size_t size,
-		     const UserPerm *perms);
+		     const char *name, void *value, size_t size, const UserPerm *perms);
 int ceph_ll_setxattr(struct ceph_mount_info *cmount, struct Inode *in,
 		     const char *name, const void *value, size_t size,
 		     int flags, const UserPerm *perms);
 int ceph_ll_listxattr(struct ceph_mount_info *cmount, struct Inode *in,
-                      char *list, size_t buf_size, size_t *list_size,
-		      const UserPerm *perms);
+          char *list, size_t buf_size, size_t *list_size, const UserPerm *perms);
 int ceph_ll_removexattr(struct ceph_mount_info *cmount, struct Inode *in,
 			const char *name, const UserPerm *perms);
 int ceph_ll_create(struct ceph_mount_info *cmount, Inode *parent,
@@ -1681,15 +1661,12 @@ int ceph_ll_create(struct ceph_mount_info *cmount, Inode *parent,
 		   unsigned lflags, const UserPerm *perms);
 int ceph_ll_mknod(struct ceph_mount_info *cmount, Inode *parent,
 		  const char *name, mode_t mode, dev_t rdev, Inode **out,
-		  struct ceph_statx *stx, unsigned want, unsigned flags,
-		  const UserPerm *perms);
+		  struct ceph_statx *stx, unsigned want, unsigned flags, const UserPerm *perms);
 int ceph_ll_mkdir(struct ceph_mount_info *cmount, Inode *parent,
 		  const char *name, mode_t mode, Inode **out,
-		  struct ceph_statx *stx, unsigned want,
-		  unsigned flags, const UserPerm *perms);
+		  struct ceph_statx *stx, unsigned want, unsigned flags, const UserPerm *perms);
 int ceph_ll_link(struct ceph_mount_info *cmount, struct Inode *in,
-		 struct Inode *newparent, const char *name,
-		 const UserPerm *perms);
+		 struct Inode *newparent, const char *name, const UserPerm *perms);
 int ceph_ll_opendir(struct ceph_mount_info *cmount, struct Inode *in,
 		    struct ceph_dir_result **dirpp, const UserPerm *perms);
 int ceph_ll_releasedir(struct ceph_mount_info *cmount,
@@ -1699,31 +1676,23 @@ int ceph_ll_rename(struct ceph_mount_info *cmount, struct Inode *parent,
 		   const char *newname, const UserPerm *perms);
 int ceph_ll_unlink(struct ceph_mount_info *cmount, struct Inode *in,
 		   const char *name, const UserPerm *perms);
-int ceph_ll_statfs(struct ceph_mount_info *cmount, struct Inode *in,
-		   struct statvfs *stbuf);
+int ceph_ll_statfs(struct ceph_mount_info *cmount, struct Inode *in, struct statvfs *stbuf);
 int ceph_ll_readlink(struct ceph_mount_info *cmount, struct Inode *in,
 		     char *buf, size_t bufsize, const UserPerm *perms);
 int ceph_ll_symlink(struct ceph_mount_info *cmount,
 		    Inode *in, const char *name, const char *value,
 		    Inode **out, struct ceph_statx *stx,
-		    unsigned want, unsigned flags,
-		    const UserPerm *perms);
+		    unsigned want, unsigned flags, const UserPerm *perms);
 int ceph_ll_rmdir(struct ceph_mount_info *cmount, struct Inode *in,
 		  const char *name, const UserPerm *perms);
-uint32_t ceph_ll_stripe_unit(struct ceph_mount_info *cmount,
-			     struct Inode *in);
+uint32_t ceph_ll_stripe_unit(struct ceph_mount_info *cmount, struct Inode *in);
 uint32_t ceph_ll_file_layout(struct ceph_mount_info *cmount,
-			     struct Inode *in,
-			     struct ceph_file_layout *layout);
-uint64_t ceph_ll_snap_seq(struct ceph_mount_info *cmount,
-			  struct Inode *in);
+			     struct Inode *in, struct ceph_file_layout *layout);
+uint64_t ceph_ll_snap_seq(struct ceph_mount_info *cmount, struct Inode *in);
 int ceph_ll_get_stripe_osd(struct ceph_mount_info *cmount,
-			   struct Inode *in,
-			   uint64_t blockno,
-			   struct ceph_file_layout* layout);
+			   struct Inode *in, uint64_t blockno, struct ceph_file_layout* layout);
 int ceph_ll_num_osds(struct ceph_mount_info *cmount);
-int ceph_ll_osdaddr(struct ceph_mount_info *cmount,
-		    int osd, uint32_t *addr);
+int ceph_ll_osdaddr(struct ceph_mount_info *cmount, int osd, uint32_t *addr);
 uint64_t ceph_ll_get_internal_offset(struct ceph_mount_info *cmount,
 				     struct Inode *in, uint64_t blockno);
 int ceph_ll_read_block(struct ceph_mount_info *cmount,

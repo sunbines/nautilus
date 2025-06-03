@@ -19,7 +19,6 @@
 #include <iterator>
 #include <map>
 #include <ostream>
-
 #include "encoding.h"
 
 /*
@@ -37,61 +36,59 @@ class interval_set {
 
   class const_iterator;
 
-  class iterator : public std::iterator <std::forward_iterator_tag, T>
+  class iterator : public std::iterator<std::forward_iterator_tag, T>
   {
     public:
-        explicit iterator(typename Map::iterator iter)
-          : _iter(iter)
-        { }
+      explicit iterator(typename Map::iterator iter): _iter(iter) {}
 
-        // For the copy constructor and assignment operator, the compiler-generated functions, which
-        // perform simple bitwise copying, should be fine.
+      // For the copy constructor and assignment operator, the compiler-generated functions, which
+      // perform simple bitwise copying, should be fine.
 
-        bool operator==(const iterator& rhs) const {
-          return (_iter == rhs._iter);
-        }
+      bool operator==(const iterator& rhs) const {
+        return (_iter == rhs._iter);
+      }
 
-        bool operator!=(const iterator& rhs) const {
-          return (_iter != rhs._iter);
-        }
+      bool operator!=(const iterator& rhs) const {
+        return (_iter != rhs._iter);
+      }
 
-        // Dereference this iterator to get a pair.
-        std::pair < T, T > &operator*() {
-                return *_iter;
-        }
+      // Dereference this iterator to get a pair.
+      std::pair < T, T > &operator*() {
+              return *_iter;
+      }
 
-        // Return the interval start.
-        T get_start() const {
-                return _iter->first;
-        }
+      // Return the interval start.
+      T get_start() const {
+        return _iter->first;
+      }
 
-        // Return the interval length.
-        T get_len() const {
-                return _iter->second;
-        }
-        T get_end() const {
-                return _iter->first + _iter->second;
-        }
+      // Return the interval length.
+      T get_len() const {
+        return _iter->second;
+      }
+      T get_end() const {
+        return _iter->first + _iter->second;
+      }
 
-        // Set the interval length.
-        void set_len(T len) {
-                _iter->second = len;
-        }
+      // Set the interval length.
+      void set_len(T len) {
+        _iter->second = len;
+      }
 
-        // Preincrement
-        iterator &operator++()
-        {
-                ++_iter;
-                return *this;
-        }
+      // Preincrement
+      iterator &operator++()
+      {
+        ++_iter;
+        return *this;
+      }
 
-        // Postincrement
-        iterator operator++(int)
-        {
-                iterator prev(_iter);
-                ++_iter;
-                return prev;
-        }
+      // Postincrement
+      iterator operator++(int)
+      {
+        iterator prev(_iter);
+        ++_iter;
+        return prev;
+      }
 
     friend class interval_set<T,Map>::const_iterator;
 
@@ -741,8 +738,7 @@ struct denc_traits<interval_set<T,Map>> {
   static void bound_encode(const interval_set<T,Map>& v, size_t& p) {
     v.bound_encode(p);
   }
-  static void encode(const interval_set<T,Map>& v,
-		     bufferlist::contiguous_appender& p) {
+  static void encode(const interval_set<T,Map>& v, bufferlist::contiguous_appender& p) {
     v.encode(p);
   }
   static void decode(interval_set<T,Map>& v, bufferptr::const_iterator& p) {
@@ -753,12 +749,10 @@ struct denc_traits<interval_set<T,Map>> {
     decode(interval_set<T,Map>& v, bufferlist::iterator& p) {
     v.decode(p);
   }
-  static void encode_nohead(const interval_set<T,Map>& v,
-			    bufferlist::contiguous_appender& p) {
+  static void encode_nohead(const interval_set<T,Map>& v, bufferlist::contiguous_appender& p) {
     v.encode_nohead(p);
   }
-  static void decode_nohead(size_t n, interval_set<T,Map>& v,
-			    bufferptr::const_iterator& p) {
+  static void decode_nohead(size_t n, interval_set<T,Map>& v, bufferptr::const_iterator& p) {
     v.decode_nohead(n, p);
   }
 };

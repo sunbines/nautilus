@@ -43,8 +43,7 @@ public:
   // invoke callback for observers keys tracking the provided change set
   template<class ConfigProxyT>
   void for_each_change(const std::set<std::string>& changes,
-                       ConfigProxyT& proxy,
-                       config_gather_cb callback, std::ostream *oss);
+                       ConfigProxyT& proxy, config_gather_cb callback, std::ostream *oss);
   bool is_tracking(const std::string& name) const override;
 };
 
@@ -91,8 +90,7 @@ void ObserverMgr<ConfigObs>::for_each_observer(config_gather_cb callback)
 template<class ConfigObs>
 template<class ConfigProxyT>
 void ObserverMgr<ConfigObs>::for_each_change(const std::set<std::string>& changes,
-                                             ConfigProxyT& proxy,
-                                             config_gather_cb callback, std::ostream *oss)
+               ConfigProxyT& proxy, config_gather_cb callback, std::ostream *oss)
 {
   // create the reverse observer mapping, mapping observers to the set of
   // changed keys that they'll get.

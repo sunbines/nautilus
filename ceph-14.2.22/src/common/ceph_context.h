@@ -26,20 +26,12 @@
 #include <typeindex>
 
 #include "include/any.h"
-
 #include "common/cmdparse.h"
 #include "common/code_environment.h"
 #include "msg/msg_types.h"
-#ifdef WITH_SEASTAR
-#include "crimson/common/config_proxy.h"
-#include "crimson/common/perf_counters_collection.h"
-#else
 #include "common/config_proxy.h"
 #include "include/spinlock.h"
 #include "common/perf_counters_collection.h"
-#endif
-
-
 #include "crush/CrushLocation.h"
 
 class AdminSocket;
@@ -58,33 +50,6 @@ namespace ceph {
   }
 }
 
-#ifdef WITH_SEASTAR
-class CephContext {
-public:
-  CephContext();
-  CephContext(uint32_t,
-	      code_environment_t=CODE_ENVIRONMENT_UTILITY,
-	      int = 0)
-    : CephContext{}
-  {}
-  ~CephContext();
-
-  uint32_t get_module_type() const;
-  bool check_experimental_feature_enabled(const std::string& feature) {
-    // everything crimson is experimental...
-    return true;
-  }
-  CryptoRandom* random() const;
-  PerfCountersCollectionImpl* get_perfcounters_collection();
-  ceph::common::ConfigProxy& _conf;
-  ceph::common::PerfCountersCollection& _perf_counters_collection;
-  CephContext* get();
-  void put();
-private:
-  std::unique_ptr<CryptoRandom> _crypto_random;
-  unsigned nref;
-};
-#else
 /* A CephContext represents the context held by a single library user.
  * There can be multiple CephContexts in the same process.
  *
@@ -95,8 +60,7 @@ private:
 class CephContext {
 public:
   CephContext(uint32_t module_type_,
-              enum code_environment_t code_env=CODE_ENVIRONMENT_UTILITY,
-              int init_flags_ = 0);
+      enum code_environment_t code_env=CODE_ENVIRONMENT_UTILITY, int init_flags_ = 0);
 
   CephContext(const CephContext&) = delete;
   CephContext& operator =(const CephContext&) = delete;
@@ -168,25 +132,20 @@ public:
   static constexpr std::size_t largest_singleton = 8 * 72;
 
   template<typename T, typename... Args>
-  T& lookup_or_create_singleton_object(std::string_view name,
-				       bool drop_on_fork,
-				       Args&&... args) {
-    static_assert(sizeof(T) <= largest_singleton,
-		  "Please increase largest singleton.");
+  T& lookup_or_create_singleton_object(std::string_view name, bool drop_on_fork, Args&&... args) {
+    static_assert(sizeof(T) <= largest_singleton, "Please increase largest singleton.");
     std::lock_guard lg(associated_objs_lock);
     std::type_index type = typeid(T);
 
     auto i = associated_objs.find(std::make_pair(name, type));
     if (i == associated_objs.cend()) {
       if (drop_on_fork) {
-	associated_objs_drop_on_fork.insert(std::string(name));
+	      associated_objs_drop_on_fork.insert(std::string(name));
       }
-      i = associated_objs.emplace_hint(
-	i,
-	std::piecewise_construct,
-	std::forward_as_tuple(name, type),
-	std::forward_as_tuple(std::in_place_type<T>,
-			      std::forward<Args>(args)...));
+      i = associated_objs.emplace_hint(i, std::piecewise_construct,
+	                                     std::forward_as_tuple(name, type),
+	                                     std::forward_as_tuple(std::in_place_type<T>,
+			                                 std::forward<Args>(args)...));
     }
     return ceph::any_cast<T&>(i->second);
   }
@@ -200,8 +159,7 @@ public:
 
   /// check if experimental feature is enable, and emit appropriate warnings
   bool check_experimental_feature_enabled(const std::string& feature);
-  bool check_experimental_feature_enabled(const std::string& feature,
-					  std::ostream *message);
+  bool check_experimental_feature_enabled(const std::string& feature, std::ostream *message);
 
   PluginRegistry *get_plugin_registry() {
     return _plugin_registry;
@@ -260,8 +218,6 @@ public:
   }
 
 private:
-
-
   /* Stop and join the Ceph Context's service thread */
   void join_service_thread();
 
@@ -314,9 +270,8 @@ private:
     }
   };
 
-  std::map<std::pair<std::string, std::type_index>,
-	   ceph::immobile_any<largest_singleton>,
-	   associated_objs_cmp> associated_objs;
+  std::map<std::pair<std::string, std::type_index>, 
+                    ceph::immobile_any<largest_singleton>, associated_objs_cmp> associated_objs;
   std::set<std::string> associated_objs_drop_on_fork;
 
   ceph::spinlock _fork_watchers_lock;
@@ -373,6 +328,5 @@ private:
 
   friend class CephContextObs;
 };
-#endif	// WITH_SEASTAR
 
 #endif

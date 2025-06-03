@@ -866,11 +866,6 @@ std::vector<Option> get_global_options() {
     .set_default(
       "/etc/ceph/$cluster.$name.keyring,/etc/ceph/$cluster.keyring,"
       "/etc/ceph/keyring,/etc/ceph/keyring.bin,"
-  #if defined(__FreeBSD)
-      "/usr/local/etc/ceph/$cluster.$name.keyring,"
-      "/usr/local/etc/ceph/$cluster.keyring,"
-      "/usr/local/etc/ceph/keyring,/usr/local/etc/ceph/keyring.bin,"
-  #endif
     )
     .set_description("Path to a keyring file.")
     .set_long_description("A keyring file is an INI-style formatted file where the section names are client or daemon names (e.g., 'osd.0') and each section contains a 'key' property with CephX authentication key as the value.")

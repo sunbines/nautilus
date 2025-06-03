@@ -16,7 +16,6 @@
 #define COMMON_STACKSTRINGSTREAM_H
 
 #include <boost/container/small_vector.hpp>
-
 #include <algorithm>
 #include <iostream>
 #include <memory>

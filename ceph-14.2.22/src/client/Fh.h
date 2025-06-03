@@ -14,7 +14,7 @@ class Inode;
 
 struct Fh {
   InodeRef  inode;
-  int	    _ref;
+  int	      _ref;
   loff_t    pos;
   int       mds;        // have to talk to mds we opened with (for now)
   int       mode;       // the mode i opened the file with

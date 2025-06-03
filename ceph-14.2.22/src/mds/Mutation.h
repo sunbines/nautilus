@@ -18,13 +18,10 @@
 #include "include/interval_set.h"
 #include "include/elist.h"
 #include "include/filepath.h"
-
 #include "MDSCacheObject.h"
 #include "MDSContext.h"
-
 #include "SimpleLock.h"
 #include "Capability.h"
-
 #include "common/TrackedOp.h"
 #include "messages/MClientRequest.h"
 #include "messages/MMDSSlaveRequest.h"

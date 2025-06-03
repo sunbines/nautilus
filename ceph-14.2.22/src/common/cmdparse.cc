@@ -120,8 +120,7 @@ std::string cmddesc_get_prenautilus_compat(const std::string &cmddesc)
  * see MonCommands.h for more info.
  */
 
-void
-dump_cmd_to_json(Formatter *f, uint64_t features, const string& cmd)
+void dump_cmd_to_json(Formatter *f, uint64_t features, const string& cmd)
 {
   // put whole command signature in an already-opened container
   // elements are: "name", meaning "the typeless name that means a literal"
@@ -166,8 +165,7 @@ dump_cmd_to_json(Formatter *f, uint64_t features, const string& cmd)
   }
 }
 
-void
-dump_cmd_and_help_to_json(Formatter *jf,
+void dump_cmd_and_help_to_json(Formatter *jf,
 			  uint64_t features,
 			  const string& secname,
 			  const string& cmdsig,

@@ -407,38 +407,31 @@ public:
     template<typename v>						\
     using pool_allocator = mempool::pool_allocator<id,v>;		\
                                                                         \
-    using string = std::basic_string<char,std::char_traits<char>,       \
-                                     pool_allocator<char>>;             \
+    using string = std::basic_string<char,std::char_traits<char>, pool_allocator<char>>; \
                                                                         \
     template<typename k,typename v, typename cmp = std::less<k> >	\
-    using map = std::map<k, v, cmp,					\
-			 pool_allocator<std::pair<const k,v>>>;		\
+    using map = std::map<k, v, cmp, pool_allocator<std::pair<const k,v>>>;		\
                                                                         \
     template<typename k,typename v, typename cmp = std::less<k> >       \
-    using compact_map = compact_map<k, v, cmp,                          \
-			 pool_allocator<std::pair<const k,v>>>;         \
+    using compact_map = compact_map<k, v, cmp, pool_allocator<std::pair<const k,v>>>;         \
                                                                         \
     template<typename k,typename v, typename cmp = std::less<k> >       \
-    using compact_multimap = compact_multimap<k, v, cmp,                \
-			 pool_allocator<std::pair<const k,v>>>;         \
+    using compact_multimap = compact_multimap<k, v, cmp, pool_allocator<std::pair<const k,v>>>; \
                                                                         \
-    template<typename k, typename cmp = std::less<k> >                  \
+    template<typename k, typename cmp = std::less<k>>                  \
     using compact_set = compact_set<k, cmp, pool_allocator<k>>;         \
                                                                         \
     template<typename k,typename v, typename cmp = std::less<k> >	\
-    using multimap = std::multimap<k,v,cmp,				\
-				   pool_allocator<std::pair<const k,	\
-							    v>>>;	\
+    using multimap = std::multimap<k,v,cmp,	pool_allocator<std::pair<const k,	v>>>;	\
                                                                         \
-    template<typename k, typename cmp = std::less<k> >			\
+    template<typename k, typename cmp = std::less<k>>			\
     using set = std::set<k,cmp,pool_allocator<k>>;			\
                                                                         \
     template<typename k, typename cmp = std::less<k> >			\
-    using flat_set = boost::container::flat_set<k,cmp,pool_allocator<k>>; \
+    using flat_set = boost::container::flat_set<k, cmp, pool_allocator<k>>; \
 									\
     template<typename k, typename v, typename cmp = std::less<k> >	\
-    using flat_map = boost::container::flat_map<k,v,cmp,		\
-						pool_allocator<std::pair<k,v>>>; \
+    using flat_map = boost::container::flat_map<k,v,cmp, pool_allocator<std::pair<k,v>>>; \
                                                                         \
     template<typename v>						\
     using list = std::list<v,pool_allocator<v>>;			\
@@ -449,8 +442,7 @@ public:
     template<typename k, typename v,					\
 	     typename h=std::hash<k>,					\
 	     typename eq = std::equal_to<k>>				\
-    using unordered_map =						\
-      std::unordered_map<k,v,h,eq,pool_allocator<std::pair<const k,v>>>;\
+    using unordered_map =	std::unordered_map<k,v,h,eq,pool_allocator<std::pair<const k,v>>>; \
                                                                         \
     inline size_t allocated_bytes() {					\
       return mempool::get_pool(id).allocated_bytes();			\

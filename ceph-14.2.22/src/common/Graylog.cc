@@ -16,9 +16,8 @@ Graylog::Graylog(const SubsystemMap * const s, const std::string &logger)
       m_hostname(""),
       m_fsid(""),
       m_logger(std::move(logger)),
-      m_ostream_compressed(std::stringstream::in |
-                           std::stringstream::out |
-                           std::stringstream::binary)
+      m_ostream_compressed(
+        std::stringstream::in | std::stringstream::out | std::stringstream::binary)
 {
   m_formatter = std::unique_ptr<Formatter>(Formatter::create("json"));
   m_formatter_section = std::unique_ptr<Formatter>(Formatter::create("json"));
@@ -30,9 +29,8 @@ Graylog::Graylog(const std::string &logger)
       m_hostname(""),
       m_fsid(""),
       m_logger(std::move(logger)),
-      m_ostream_compressed(std::stringstream::in |
-                           std::stringstream::out |
-                           std::stringstream::binary)
+      m_ostream_compressed(
+        std::stringstream::in | std::stringstream::out | std::stringstream::binary)
 {
   m_formatter = std::unique_ptr<Formatter>(Formatter::create("json"));
   m_formatter_section = std::unique_ptr<Formatter>(Formatter::create("json"));

@@ -15,7 +15,6 @@
 
 
 #include "Inode.h"
-
 #include "Fh.h"
 
 Fh::Fh(InodeRef in, int flags, int cmode, const UserPerm &perms) :

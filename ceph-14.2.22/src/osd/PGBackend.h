@@ -165,20 +165,16 @@ typedef std::shared_ptr<const OSDMap> OSDMapRef;
 
      virtual std::ostream& gen_dbg_prefix(std::ostream& out) const = 0;
 
-     virtual const map<hobject_t, set<pg_shard_t>> &get_missing_loc_shards()
-       const = 0;
+     virtual const map<hobject_t, set<pg_shard_t>> &get_missing_loc_shards() const = 0;
 
      virtual const pg_missing_tracker_t &get_local_missing() const = 0;
      virtual void add_local_next_event(const pg_log_entry_t& e) = 0;
-     virtual const map<pg_shard_t, pg_missing_t> &get_shard_missing()
-       const = 0;
-     virtual boost::optional<const pg_missing_const_i &> maybe_get_shard_missing(
-       pg_shard_t peer) const {
+     virtual const map<pg_shard_t, pg_missing_t> &get_shard_missing() const = 0;
+     virtual boost::optional<const pg_missing_const_i &> maybe_get_shard_missing(pg_shard_t peer) const {
        if (peer == primary_shard()) {
 	 return get_local_missing();
        } else {
-	 map<pg_shard_t, pg_missing_t>::const_iterator i =
-	   get_shard_missing().find(peer);
+	 map<pg_shard_t, pg_missing_t>::const_iterator i = get_shard_missing().find(peer);
 	 if (i == get_shard_missing().end()) {
 	   return boost::optional<const pg_missing_const_i &>();
 	 } else {

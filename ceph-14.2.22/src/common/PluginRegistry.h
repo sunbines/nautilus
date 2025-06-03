@@ -48,7 +48,7 @@ namespace ceph {
     ceph::mutex lock = ceph::make_mutex("PluginRegistery::lock");
     bool loading;
     bool disable_dlclose;
-    std::map<std::string,std::map<std::string,Plugin*> > plugins;
+    std::map<std::string, std::map<std::string, Plugin*>> plugins;
 
     explicit PluginRegistry(CephContext *cct);
     ~PluginRegistry();

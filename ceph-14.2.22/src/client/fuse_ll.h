@@ -14,6 +14,7 @@
 
 #define FUSE_USE_VERSION 30
 
+
 class CephFuse {
 public:
   CephFuse(Client *c, int fd);
@@ -23,8 +24,11 @@ public:
   int mount();
   int loop();
   void finalize();
+
   class Handle;
   std::string get_mount_point() const;
 private:
   CephFuse::Handle *_handle;
 };
+
+
