@@ -16,9 +16,7 @@
 #define CEPH_MSG_TYPES_H
 
 #include <sstream>
-
 #include <netinet/in.h>
-
 #include "include/ceph_features.h"
 #include "include/types.h"
 #include "include/blobhash.h"

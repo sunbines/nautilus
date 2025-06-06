@@ -119,8 +119,7 @@ namespace PriorityCache {
     bool reserve_extra;
 
   public:
-    Manager(CephContext *c, uint64_t min, uint64_t max, uint64_t target,
-            bool reserve_extra);
+    Manager(CephContext *c, uint64_t min, uint64_t max, uint64_t target, bool reserve_extra);
     ~Manager();
     void set_min_memory(uint64_t min) {
       min_mem = min;

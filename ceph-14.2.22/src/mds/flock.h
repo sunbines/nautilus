@@ -107,8 +107,7 @@ public:
    *
    * @returns true if set, false if not set.
    */
-  bool add_lock(ceph_filelock& new_lock, bool wait_on_fail, bool replay,
-		bool *deadlock);
+  bool add_lock(ceph_filelock& new_lock, bool wait_on_fail, bool replay, bool *deadlock);
   /**
    * See if a lock is blocked by existing locks. If the lock is blocked,
    * it will be set to the value of the first blocking lock. Otherwise,
@@ -142,8 +141,7 @@ private:
    * @depth recursion call depth
    */
   bool is_deadlock(const ceph_filelock& fl,
-		   list<multimap<uint64_t, ceph_filelock>::iterator>&
-		      overlapping_locks,
+		   list<multimap<uint64_t, ceph_filelock>::iterator>& overlapping_locks,
 		   const ceph_filelock *first_fl=NULL, unsigned depth=0) const;
 
   /**
@@ -174,8 +172,7 @@ private:
    */
   void adjust_locks(list<multimap<uint64_t, ceph_filelock>::iterator> old_locks,
                     ceph_filelock& new_lock,
-                    list<multimap<uint64_t, ceph_filelock>::iterator>
-                      neighbor_locks);
+                    list<multimap<uint64_t, ceph_filelock>::iterator> neighbor_locks);
 
   //get last lock prior to start position
   multimap<uint64_t, ceph_filelock>::iterator

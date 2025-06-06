@@ -28,8 +28,7 @@
 #define _STR(x) #x
 #define STRINGIFY(x) _STR(x)
 
-CephContext *common_preinit(const CephInitParameters &iparams,
-			    enum code_environment_t code_env, int flags)
+CephContext *common_preinit(const CephInitParameters &iparams, enum code_environment_t code_env, int flags)
 {
   // set code environment
   ANNOTATE_BENIGN_RACE_SIZED(&g_code_env, sizeof(g_code_env), "g_code_env");
@@ -74,13 +73,11 @@ void complain_about_parse_errors(CephContext *cct, std::deque<std::string> *pars
   lderr(cct) << "Errors while parsing config file!" << dendl;
   int cur_err = 0;
   static const int MAX_PARSE_ERRORS = 20;
-  for (std::deque<std::string>::const_iterator p = parse_errors->begin();
-       p != parse_errors->end(); ++p)
+  for (std::deque<std::string>::const_iterator p = parse_errors->begin(); p != parse_errors->end(); ++p)
   {
     lderr(cct) << *p << dendl;
     if (cur_err == MAX_PARSE_ERRORS) {
-      lderr(cct) << "Suppressed " << (parse_errors->size() - MAX_PARSE_ERRORS)
-	   << " more errors." << dendl;
+      lderr(cct) << "Suppressed " << (parse_errors->size() - MAX_PARSE_ERRORS) << " more errors." << dendl;
       break;
     }
     ++cur_err;
@@ -88,8 +85,7 @@ void complain_about_parse_errors(CephContext *cct, std::deque<std::string> *pars
 }
 
 
-/* Please be sure that this can safely be called multiple times by the
- * same application. */
+/* Please be sure that this can safely be called multiple times by the same application. */
 void common_init_finish(CephContext *cct)
 {
   // only do this once per cct
@@ -108,8 +104,7 @@ void common_init_finish(CephContext *cct)
   if (!(flags & CINIT_FLAG_NO_DAEMON_ACTIONS))
     cct->start_service_thread();
 
-  if ((flags & CINIT_FLAG_DEFER_DROP_PRIVILEGES) &&
-      (cct->get_set_uid() || cct->get_set_gid())) {
+  if ((flags & CINIT_FLAG_DEFER_DROP_PRIVILEGES) && (cct->get_set_uid() || cct->get_set_gid())) {
     cct->get_admin_socket()->chown(cct->get_set_uid(), cct->get_set_gid());
   }
 

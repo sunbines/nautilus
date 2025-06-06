@@ -5,16 +5,12 @@
 #define CEPH_CLIENT_INODE_H
 
 #include <numeric>
-
 #include "include/ceph_assert.h"
 #include "include/types.h"
 #include "include/xlist.h"
-
 #include "mds/flock.h"
 #include "mds/mdstypes.h" // hrm
-
 #include "osdc/ObjectCacher.h"
-
 #include "InodeRef.h"
 #include "MetaSession.h"
 #include "UserPerm.h"
@@ -32,10 +28,8 @@ class Fh;
 class Cap {
 public:
   Cap() = delete;
-  Cap(Inode &i, MetaSession *s) : inode(i),
-                                  session(s),
-                                  gen(s->cap_gen),
-                                  cap_item(this)
+  Cap(Inode &i, MetaSession *s) 
+    : inode(i), session(s), gen(s->cap_gen), cap_item(this)
   {
     s->caps.push_back(&cap_item);
   }
@@ -213,8 +207,8 @@ struct Inode {
   map<snapid_t,CapSnap> cap_snaps;   // pending flush to mds
 
   //int open_by_mode[CEPH_FILE_MODE_NUM];
-  map<int,int> open_by_mode;
-  map<int,int> cap_refs;
+  map<int, int> open_by_mode;
+  map<int, int> cap_refs;
 
   ObjectCacher::ObjectSet oset; // ORDER DEPENDENCY: ino
 
@@ -225,7 +219,7 @@ struct Inode {
   xlist<Dentry *> dentries; // if i'm linked to a dentry.
   string    symlink;  // symlink content, if it's a symlink
   map<string,bufferptr> xattrs;
-  map<frag_t,int> fragmap;  // known frag -> mds mappings
+  map<frag_t, int> fragmap;  // known frag -> mds mappings
 
   list<Cond*>       waitfor_caps;
   list<Cond*>       waitfor_commit;
@@ -321,8 +315,8 @@ struct Inode {
   bool have_valid_size();
   Dir *open_dir();
 
-  void add_fh(Fh *f) {fhs.insert(f);}
-  void rm_fh(Fh *f) {fhs.erase(f);}
+  void add_fh(Fh *f) { fhs.insert(f); }
+  void rm_fh(Fh *f) { fhs.erase(f); }
   void set_async_err(int r);
   void dump(Formatter *f) const;
 

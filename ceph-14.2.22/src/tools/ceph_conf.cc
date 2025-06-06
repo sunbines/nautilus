@@ -179,8 +179,7 @@ int main(int argc, const char **argv)
     std::map<std::string,std::string> defaults = {{"log_to_file", "false"}};
     return global_init(&defaults, args, CEPH_ENTITY_TYPE_CLIENT,
 		       CODE_ENVIRONMENT_DAEMON,
-		       CINIT_FLAG_NO_DAEMON_ACTIONS |
-		       CINIT_FLAG_NO_MON_CONFIG);
+		       CINIT_FLAG_NO_DAEMON_ACTIONS | CINIT_FLAG_NO_MON_CONFIG);
   }();
 
   // do not common_init_finish(); do not start threads; do not do any of thing

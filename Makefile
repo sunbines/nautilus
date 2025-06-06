@@ -33,6 +33,8 @@ build_ceph:
 	@echo "---------- copy ceph files ----------"
 	@cp -a $(ceph_src_dir) $(ceph_dest_dir)
 	@cp -a $(boost_src_dir) $(ceph_dest_dir)/src
+	# vscode远程连接时, 会在nautilus/src/ceph-14.2.22创建build目录
+	@rm -rf $(ceph_dest_dir)/build
 	@(cd $(build_dir)/SOURCES; rm -rf $(ceph)/.git; tar zcvf $(ceph).tar.gz $(ceph); rm -rf $(ceph))
 
 	@echo "---------- copy spec ----------"

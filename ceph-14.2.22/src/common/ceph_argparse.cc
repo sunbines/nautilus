@@ -126,8 +126,7 @@ void env_to_vec(std::vector<const char*>& args, const char *name)
   args.insert(args.end(), arguments.begin(), arguments.end());
 }
 
-void argv_to_vec(int argc, const char **argv,
-                 std::vector<const char*>& args)
+void argv_to_vec(int argc, const char **argv, std::vector<const char*>& args)
 {
   args.insert(args.end(), argv + 1, argv + argc);
 }
@@ -503,7 +502,7 @@ CephInitParameters ceph_argparse_early_args
     }
     else if (ceph_argparse_witharg(args, i, &val, "--name", "-n", (char*)NULL)) {
       if (!iparams.name.from_str(val)) {
-	      cerr << "error parsing '" << val << "': expected string of the form TYPE.ID, "
+	      std::cerr << "error parsing '" << val << "': expected string of the form TYPE.ID, "
 	          << "valid types are: " << EntityName::get_valid_types_as_str() << std::endl;
 	      _exit(1);
       }
@@ -527,7 +526,7 @@ CephInitParameters ceph_argparse_early_args
 
 static void generic_usage(bool is_server)
 {
-  cout <<
+  std::cout <<
     "  --conf/-c FILE    read configuration from the given configuration file" << std::endl <<
     (is_server ?
     "  --id/-i ID        set ID portion of my name" :
@@ -540,14 +539,14 @@ static void generic_usage(bool is_server)
     << std::endl;
 
   if (is_server) {
-    cout <<
+    std::cout <<
       "  -d                run in foreground, log to stderr" << std::endl <<
       "  -f                run in foreground, log to usual location" << std::endl <<
       std::endl <<
       "  --debug_ms N      set message debug level (e.g. 1)" << std::endl;
   }
 
-  cout.flush();
+  std::cout.flush();
 }
 
 bool ceph_argparse_need_usage(const std::vector<const char*>& args)

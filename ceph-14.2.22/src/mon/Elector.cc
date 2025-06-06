@@ -14,11 +14,9 @@
 
 #include "Elector.h"
 #include "Monitor.h"
-
 #include "common/Timer.h"
 #include "MonitorDBStore.h"
 #include "messages/MMonElection.h"
-
 #include "common/config.h"
 #include "include/ceph_assert.h"
 
@@ -221,8 +219,7 @@ void Elector::victory()
        p != quorum.end();
        ++p) {
     if (*p == mon->rank) continue;
-    MMonElection *m = new MMonElection(MMonElection::OP_VICTORY, epoch,
-				       mon->monmap);
+    MMonElection *m = new MMonElection(MMonElection::OP_VICTORY, epoch, mon->monmap);
     m->quorum = quorum;
     m->quorum_features = cluster_features;
     m->mon_features = mon_features;

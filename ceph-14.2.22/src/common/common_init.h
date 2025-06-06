@@ -16,7 +16,6 @@
 #define CEPH_COMMON_INIT_H
 
 #include <deque>
-
 #include "common/code_environment.h"
 
 class CephContext;
@@ -44,7 +43,6 @@ enum common_init_flags_t {
   CINIT_FLAG_NO_CCT_PERF_COUNTERS = 0x40,
 };
 
-#ifndef WITH_SEASTAR
 class CephInitParameters;
 
 /*
@@ -64,9 +62,7 @@ class CephInitParameters;
  *
  * Your library may also supply functions to read a configuration file.
  */
-CephContext *common_preinit(const CephInitParameters &iparams,
-			    enum code_environment_t code_env, int flags);
-#endif // #ifndef WITH_SEASTAR
+CephContext *common_preinit(const CephInitParameters &iparams, enum code_environment_t code_env, int flags);
 
 /* Print out some parse errors. */
 void complain_about_parse_errors(CephContext *cct, std::deque<std::string> *parse_errors);

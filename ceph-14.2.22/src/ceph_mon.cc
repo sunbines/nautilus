@@ -15,34 +15,26 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-
 #include <iostream>
 #include <string>
 
 #include "common/config.h"
 #include "include/ceph_features.h"
-
 #include "mon/MonMap.h"
 #include "mon/Monitor.h"
 #include "mon/MonitorDBStore.h"
 #include "mon/MonClient.h"
-
 #include "msg/Messenger.h"
-
 #include "include/CompatSet.h"
-
 #include "common/ceph_argparse.h"
 #include "common/pick_address.h"
 #include "common/Throttle.h"
 #include "common/Timer.h"
 #include "common/errno.h"
 #include "common/Preforker.h"
-
 #include "global/global_init.h"
 #include "global/signal_handler.h"
-
 #include "perfglue/heap_profiler.h"
-
 #include "include/ceph_assert.h"
 
 #define dout_subsys ceph_subsys_mon
@@ -73,25 +65,24 @@ int obtain_monmap(MonitorDBStore &store, bufferlist &bl)
       int err = store.get("monmap", latest_ver, bl);
       ceph_assert(err == 0);
       ceph_assert(bl.length() > 0);
-      dout(10) << __func__ << " read last committed monmap ver "
-               << latest_ver << dendl;
+      dout(10) << __func__ << " read last committed monmap ver " << latest_ver << dendl;
 
       // see if there is stashed newer map (see bootstrap())
       if (store.exists("mon_sync", "temp_newer_monmap")) {
-	bufferlist bl2;
-	int err = store.get("mon_sync", "temp_newer_monmap", bl2);
-	ceph_assert(err == 0);
-	ceph_assert(bl2.length() > 0);
-	MonMap b;
-	b.decode(bl2);
-	if (b.get_epoch() > latest_ver) {
-	  dout(10) << __func__ << " using stashed monmap " << b.get_epoch()
-		   << " instead" << dendl;
-	  bl.claim(bl2);
-	} else {
-	  dout(10) << __func__ << " ignoring stashed monmap " << b.get_epoch()
-		   << dendl;
-	}
+        bufferlist bl2;
+        int err = store.get("mon_sync", "temp_newer_monmap", bl2);
+        ceph_assert(err == 0);
+        ceph_assert(bl2.length() > 0);
+        MonMap b;
+        b.decode(bl2);
+        if (b.get_epoch() > latest_ver) {
+          dout(10) << __func__ << " using stashed monmap " << b.get_epoch()
+            << " instead" << dendl;
+          bl.claim(bl2);
+        } else {
+          dout(10) << __func__ << " ignoring stashed monmap " << b.get_epoch()
+            << dendl;
+        }
       }
       return 0;
     }
@@ -284,17 +275,17 @@ int main(int argc, const char **argv)
     vector<const char*> args_copy = args;
     std::string val;
     for (std::vector<const char*>::iterator i = args_copy.begin();
-	 i != args_copy.end(); ) {
+	    i != args_copy.end(); ) {
       if (ceph_argparse_double_dash(args_copy, i)) {
-	break;
+	      break;
       } else if (ceph_argparse_flag(args_copy, i, "--mkfs", (char*)NULL)) {
-	flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
+	      flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
       } else if (ceph_argparse_witharg(args_copy, i, &val, "--inject_monmap", (char*)NULL)) {
-	flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
+	      flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
       } else if (ceph_argparse_witharg(args_copy, i, &val, "--extract-monmap", (char*)NULL)) {
-	flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
+	      flags |= CINIT_FLAG_NO_DAEMON_ACTIONS;
       } else {
-	++i;
+	      ++i;
       }
     }
   }
@@ -302,8 +293,7 @@ int main(int argc, const char **argv)
   // don't try to get config from mon cluster during startup
   flags |= CINIT_FLAG_NO_MON_CONFIG;
 
-  auto cct = global_init(&defaults, args,
-			 CEPH_ENTITY_TYPE_MON, CODE_ENVIRONMENT_DAEMON, flags, "mon_data");
+  auto cct = global_init(&defaults, args, CEPH_ENTITY_TYPE_MON, CODE_ENVIRONMENT_DAEMON, flags, "mon_data");
   ceph_heap_profiler_init();
 
   std::string val;
@@ -355,9 +345,8 @@ int main(int argc, const char **argv)
     int err = check_mon_data_exists();
     if (err == -ENOENT) {
       if (::mkdir(g_conf()->mon_data.c_str(), 0755)) {
-	derr << "mkdir(" << g_conf()->mon_data << ") : "
-	     << cpp_strerror(errno) << dendl;
-	exit(1);
+        derr << "mkdir(" << g_conf()->mon_data << ") : " << cpp_strerror(errno) << dendl;
+        exit(1);
       }
     } else if (err < 0) {
       derr << "error opening '" << g_conf()->mon_data << "': "
@@ -394,17 +383,16 @@ int main(int argc, const char **argv)
     if (monmap_fn.length()) {
       int err = monmapbl.read_file(monmap_fn.c_str(), &error);
       if (err < 0) {
-	derr << argv[0] << ": error reading " << monmap_fn << ": " << error << dendl;
-	exit(1);
+        derr << argv[0] << ": error reading " << monmap_fn << ": " << error << dendl;
+        exit(1);
       }
       try {
-	monmap.decode(monmapbl);
-
-	// always mark seed/mkfs monmap as epoch 0
-	monmap.set_epoch(0);
+	      monmap.decode(monmapbl);
+	      // always mark seed/mkfs monmap as epoch 0
+	      monmap.set_epoch(0);
       } catch (const buffer::error& e) {
-	derr << argv[0] << ": error decoding monmap " << monmap_fn << ": " << e.what() << dendl;
-	exit(1);
+	      derr << argv[0] << ": error decoding monmap " << monmap_fn << ": " << e.what() << dendl;
+	      exit(1);
       }
 
       dout(1) << "imported monmap:\n";
@@ -417,7 +405,7 @@ int main(int argc, const char **argv)
       if (oss.tellp())
         derr << oss.str() << dendl;
       if (err < 0) {
-	derr << argv[0] << ": warning: no initial monitors; must use admin socket to feed hints" << dendl;
+	      derr << argv[0] << ": warning: no initial monitors; must use admin socket to feed hints" << dendl;
       }
 
       dout(1) << "initial generated monmap:\n";
@@ -429,19 +417,18 @@ int main(int argc, const char **argv)
 	// hmm, make sure the ip listed exists on the current host?
 	// maybe later.
       } else if (!g_conf()->public_addr.is_blank_ip()) {
-	entity_addrvec_t av = make_mon_addrs(g_conf()->public_addr);
-	string name;
-	if (monmap.contains(av, &name)) {
-	  monmap.rename(name, g_conf()->name.get_id());
-	  dout(0) << argv[0] << ": renaming mon." << name << " " << av
-		  << " to mon." << g_conf()->name.get_id() << dendl;
-	}
+      entity_addrvec_t av = make_mon_addrs(g_conf()->public_addr);
+      string name;
+      if (monmap.contains(av, &name)) {
+        monmap.rename(name, g_conf()->name.get_id());
+        dout(0) << argv[0] << ": renaming mon." << name << " " << av
+          << " to mon." << g_conf()->name.get_id() << dendl;
+      }
       } else {
-	// is a local address listed without a name?  if so, name myself.
-	list<entity_addr_t> ls;
-	monmap.list_addrs(ls);
-	dout(0) << " monmap addrs are " << ls << ", checking if any are local"
-		<< dendl;
+        // is a local address listed without a name?  if so, name myself.
+        list<entity_addr_t> ls;
+        monmap.list_addrs(ls);
+        dout(0) << " monmap addrs are " << ls << ", checking if any are local" << dendl;
 
 	entity_addr_t local;
 	if (have_local_addr(g_ceph_context, ls, &local)) {
@@ -488,9 +475,8 @@ int main(int argc, const char **argv)
     if (osdmapfn.length()) {
       err = osdmapbl.read_file(osdmapfn.c_str(), &error);
       if (err < 0) {
-	derr << argv[0] << ": error reading " << osdmapfn << ": "
-	     << error << dendl;
-	exit(1);
+	      derr << argv[0] << ": error reading " << osdmapfn << ": " << error << dendl;
+	      exit(1);
       }
     }
 
@@ -537,8 +523,7 @@ int main(int argc, const char **argv)
     exit(1);
   } else if (err < 0 && err != -ENOTEMPTY) {
     // we don't want an empty data dir by now
-    derr << "error accessing '" << g_conf()->mon_data << "': "
-         << cpp_strerror(-err) << dendl;
+    derr << "error accessing '" << g_conf()->mon_data << "': " << cpp_strerror(-err) << dendl;
     exit(1);
   }
 

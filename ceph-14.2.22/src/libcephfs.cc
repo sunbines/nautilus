@@ -16,7 +16,6 @@
 #include <iostream>
 #include <string.h>
 #include <string>
-
 #include "auth/Crypto.h"
 #include "client/Client.h"
 #include "librados/RadosClient.h"
@@ -31,7 +30,6 @@
 #include "msg/Messenger.h"
 #include "include/ceph_assert.h"
 #include "mds/MDSMap.h"
-
 #include "include/cephfs/libcephfs.h"
 
 #define DEFAULT_UMASK 002
@@ -43,13 +41,8 @@ struct ceph_mount_info
   mode_t umask = DEFAULT_UMASK;
 public:
   explicit ceph_mount_info(CephContext *cct_)
-    : default_perms(),
-      mounted(false),
-      inited(false),
-      client(nullptr),
-      monclient(nullptr),
-      messenger(nullptr),
-      cct(cct_)
+    : default_perms(), mounted(false), inited(false), client(nullptr),
+      monclient(nullptr), messenger(nullptr), cct(cct_)
   {
     if (cct_) {
       cct->get();
@@ -61,14 +54,14 @@ public:
     try {
       shutdown();
       if (cct) {
-	cct->put();
-	cct = nullptr;
+        cct->put();
+        cct = nullptr;
       }
     }
     catch (const std::exception& e) {
       // we shouldn't get here, but if we do, we want to know about it.
       lderr(cct) << "ceph_mount_info::~ceph_mount_info: caught exception: "
-	         << e.what() << dendl;
+                 << e.what() << dendl;
     }
     catch (...) {
       // ignore
@@ -87,7 +80,7 @@ public:
       MonClient mc_bootstrap(cct);
       ret = mc_bootstrap.get_monmap_and_config();
       if (ret < 0)
-	return ret;
+	      return ret;
     }
 
     common_init_finish(cct);
@@ -628,8 +621,7 @@ extern "C" int ceph_readdirplus_r(struct ceph_mount_info *cmount, struct ceph_di
   return cmount->get_client()->readdirplus_r(reinterpret_cast<dir_result_t*>(dirp), de, stx, want, flags, out);
 }
 
-extern "C" int ceph_getdents(struct ceph_mount_info *cmount, struct ceph_dir_result *dirp,
-			     char *buf, int buflen)
+extern "C" int ceph_getdents(struct ceph_mount_info *cmount, struct ceph_dir_result *dirp, char *buf, int buflen)  
 {
   if (!cmount->is_mounted())
     return -ENOTCONN;
@@ -1556,8 +1548,7 @@ extern "C" int ceph_get_pool_replication(struct ceph_mount_info *cmount,
 }
 /* Low-level exports */
 
-extern "C" int ceph_ll_lookup_root(struct ceph_mount_info *cmount,
-                  Inode **parent)
+extern "C" int ceph_ll_lookup_root(struct ceph_mount_info *cmount, Inode **parent)
 {
   *parent = cmount->get_client()->get_root();
   if (*parent)
@@ -1565,17 +1556,13 @@ extern "C" int ceph_ll_lookup_root(struct ceph_mount_info *cmount,
   return -EFAULT;
 }
 
-extern "C" struct Inode *ceph_ll_get_inode(class ceph_mount_info *cmount,
-					   vinodeno_t vino)
+extern "C" struct Inode *ceph_ll_get_inode(class ceph_mount_info *cmount, vinodeno_t vino)
 {
   return (cmount->get_client())->ll_get_inode(vino);
 }
 
 
-extern "C" int ceph_ll_lookup_vino(
-    struct ceph_mount_info *cmount,
-    vinodeno_t vino,
-    Inode **inode)
+extern "C" int ceph_ll_lookup_vino(struct ceph_mount_info *cmount,  vinodeno_t vino, Inode **inode)
 {
   return (cmount->get_client())->ll_lookup_vino(vino, cmount->default_perms, inode);
 }
@@ -1584,10 +1571,7 @@ extern "C" int ceph_ll_lookup_vino(
  * Populates the client cache with the requested inode, and its
  * parent dentry.
  */
-extern "C" int ceph_ll_lookup_inode(
-    struct ceph_mount_info *cmount,
-    struct inodeno_t ino,
-    Inode **inode)
+extern "C" int ceph_ll_lookup_inode(struct ceph_mount_info *cmount, struct inodeno_t ino, Inode **inode)
 {
   return (cmount->get_client())->ll_lookup_inode(ino, cmount->default_perms, inode);
 }
@@ -1599,8 +1583,7 @@ extern "C" int ceph_ll_lookup(struct ceph_mount_info *cmount,
 {
   if (flags & ~CEPH_REQ_FLAG_MASK)
     return -EINVAL;
-  return (cmount->get_client())->ll_lookupx(parent, name, out, stx, want,
-					    flags, *perms);
+  return (cmount->get_client())->ll_lookupx(parent, name, out, stx, want, flags, *perms);
 }
 
 extern "C" int ceph_ll_put(class ceph_mount_info *cmount, Inode *in)
@@ -1608,15 +1591,13 @@ extern "C" int ceph_ll_put(class ceph_mount_info *cmount, Inode *in)
   return (cmount->get_client()->ll_put(in));
 }
 
-extern "C" int ceph_ll_forget(class ceph_mount_info *cmount, Inode *in,
-			      int count)
+extern "C" int ceph_ll_forget(class ceph_mount_info *cmount, Inode *in, int count)
 {
   return (cmount->get_client()->ll_forget(in, count));
 }
 
 extern "C" int ceph_ll_walk(struct ceph_mount_info *cmount, const char* name, Inode **i,
-		 struct ceph_statx *stx, unsigned int want, unsigned int flags,
-		 const UserPerm *perms)
+		 struct ceph_statx *stx, unsigned int want, unsigned int flags, const UserPerm *perms)
 {
   if (flags & ~CEPH_REQ_FLAG_MASK)
     return -EINVAL;
@@ -1625,8 +1606,7 @@ extern "C" int ceph_ll_walk(struct ceph_mount_info *cmount, const char* name, In
 
 extern "C" int ceph_ll_getattr(class ceph_mount_info *cmount,
 			       Inode *in, struct ceph_statx *stx,
-			       unsigned int want, unsigned int flags,
-			       const UserPerm *perms)
+			       unsigned int want, unsigned int flags, const UserPerm *perms)
 {
   if (flags & ~CEPH_REQ_FLAG_MASK)
     return -EINVAL;
@@ -1634,8 +1614,7 @@ extern "C" int ceph_ll_getattr(class ceph_mount_info *cmount,
 }
 
 extern "C" int ceph_ll_setattr(class ceph_mount_info *cmount,
-			       Inode *in, struct ceph_statx *stx,
-			       int mask, const UserPerm *perms)
+			       Inode *in, struct ceph_statx *stx, int mask, const UserPerm *perms)
 {
   return (cmount->get_client()->ll_setattrx(in, stx, mask, *perms));
 }
@@ -1668,8 +1647,7 @@ extern "C" int ceph_ll_read_block(class ceph_mount_info *cmount,
 				  struct ceph_file_layout* layout)
 {
   file_layout_t l;
-  int r = (cmount->get_client()->ll_read_block(in, blockid, buf, offset,
-					       length, &l));
+  int r = (cmount->get_client()->ll_read_block(in, blockid, buf, offset, length, &l));
   l.to_legacy(layout);
   return r;
 }
@@ -1787,17 +1765,13 @@ extern "C" int ceph_ll_link(class ceph_mount_info *cmount,
   return cmount->get_client()->ll_link(in, newparent, name, *perms);
 }
 
-extern "C" int ceph_ll_opendir(class ceph_mount_info *cmount,
-			       Inode *in,
-			       struct ceph_dir_result **dirpp,
-			       const UserPerm *perms)
+extern "C" int ceph_ll_opendir(class ceph_mount_info *cmount, Inode *in,
+			       struct ceph_dir_result **dirpp, const UserPerm *perms)
 {
-  return (cmount->get_client()->ll_opendir(in, O_RDONLY, (dir_result_t**) dirpp,
-					   *perms));
+  return (cmount->get_client()->ll_opendir(in, O_RDONLY, (dir_result_t**) dirpp, *perms));
 }
 
-extern "C" int ceph_ll_releasedir(class ceph_mount_info *cmount,
-				  ceph_dir_result *dir)
+extern "C" int ceph_ll_releasedir(class ceph_mount_info *cmount,  ceph_dir_result *dir)
 {
   (void) cmount->get_client()->ll_releasedir(reinterpret_cast<dir_result_t*>(dir));
   return (0);
@@ -1808,8 +1782,7 @@ extern "C" int ceph_ll_rename(class ceph_mount_info *cmount,
 			      Inode *newparent, const char *newname,
 			      const UserPerm *perms)
 {
-  return cmount->get_client()->ll_rename(parent, name, newparent,
-					 newname, *perms);
+  return cmount->get_client()->ll_rename(parent, name, newparent, newname, *perms);
 }
 
 extern "C" int ceph_ll_unlink(class ceph_mount_info *cmount, Inode *in,
@@ -1825,8 +1798,7 @@ extern "C" int ceph_ll_statfs(class ceph_mount_info *cmount,
 }
 
 extern "C" int ceph_ll_readlink(class ceph_mount_info *cmount, Inode *in,
-				char *buf, size_t bufsiz,
-				const UserPerm *perms)
+				char *buf, size_t bufsiz, const UserPerm *perms)
 {
   return cmount->get_client()->ll_readlink(in, buf, bufsiz, *perms);
 }
@@ -1839,13 +1811,11 @@ extern "C" int ceph_ll_symlink(class ceph_mount_info *cmount,
 {
   if (flags & ~CEPH_REQ_FLAG_MASK)
     return -EINVAL;
-  return (cmount->get_client()->ll_symlinkx(in, name, value, out, stx, want,
-					    flags, *perms));
+  return (cmount->get_client()->ll_symlinkx(in, name, value, out, stx, want, flags, *perms));
 }
 
 extern "C" int ceph_ll_rmdir(class ceph_mount_info *cmount,
-			     Inode *in, const char *name,
-			     const UserPerm *perms)
+			     Inode *in, const char *name, const UserPerm *perms)
 {
   return cmount->get_client()->ll_rmdir(in, name, *perms);
 }
@@ -1857,10 +1827,8 @@ extern "C" int ceph_ll_getxattr(class ceph_mount_info *cmount,
   return (cmount->get_client()->ll_getxattr(in, name, value, size, *perms));
 }
 
-extern "C" int ceph_ll_listxattr(struct ceph_mount_info *cmount,
-                              Inode *in, char *list,
-                              size_t buf_size, size_t *list_size,
-			      const UserPerm *perms)
+extern "C" int ceph_ll_listxattr(struct ceph_mount_info *cmount, Inode *in, 
+        char *list, size_t buf_size, size_t *list_size, const UserPerm *perms)
 {
   int res = cmount->get_client()->ll_listxattr(in, list, buf_size, *perms);
   if (res >= 0) {
@@ -1879,8 +1847,7 @@ extern "C" int ceph_ll_setxattr(class ceph_mount_info *cmount,
 }
 
 extern "C" int ceph_ll_removexattr(class ceph_mount_info *cmount,
-				   Inode *in, const char *name,
-				   const UserPerm *perms)
+				   Inode *in, const char *name, const UserPerm *perms)
 {
   return (cmount->get_client()->ll_removexattr(in, name, *perms));
 }
@@ -1892,14 +1859,12 @@ extern "C" int ceph_ll_getlk(struct ceph_mount_info *cmount,
 }
 
 extern "C" int ceph_ll_setlk(struct ceph_mount_info *cmount,
-			     Fh *fh, struct flock *fl, uint64_t owner,
-			     int sleep)
+			     Fh *fh, struct flock *fl, uint64_t owner, int sleep)
 {
   return (cmount->get_client()->ll_setlk(fh, fl, owner, sleep));
 }
 
-extern "C" int ceph_ll_lazyio(class ceph_mount_info *cmount,
-			      Fh *fh, int enable)
+extern "C" int ceph_ll_lazyio(class ceph_mount_info *cmount, Fh *fh, int enable)
 {
   return (cmount->get_client()->ll_lazyio(fh, enable));
 }
@@ -1910,15 +1875,13 @@ extern "C" int ceph_ll_delegation(struct ceph_mount_info *cmount, Fh *fh,
   return (cmount->get_client()->ll_delegation(fh, cmd, cb, priv));
 }
 
-extern "C" uint32_t ceph_ll_stripe_unit(class ceph_mount_info *cmount,
-					Inode *in)
+extern "C" uint32_t ceph_ll_stripe_unit(class ceph_mount_info *cmount, Inode *in)
 {
   return (cmount->get_client()->ll_stripe_unit(in));
 }
 
 extern "C" uint32_t ceph_ll_file_layout(class ceph_mount_info *cmount,
-					Inode *in,
-					struct ceph_file_layout *layout)
+					Inode *in, struct ceph_file_layout *layout)
 {
   file_layout_t l;
   int r = (cmount->get_client()->ll_file_layout(in, &l));
@@ -1932,8 +1895,7 @@ uint64_t ceph_ll_snap_seq(class ceph_mount_info *cmount, Inode *in)
 }
 
 extern "C" int ceph_ll_get_stripe_osd(class ceph_mount_info *cmount,
-				      Inode *in, uint64_t blockno,
-				      struct ceph_file_layout* layout)
+				      Inode *in, uint64_t blockno, struct ceph_file_layout* layout)
 {
   file_layout_t l;
   int r = (cmount->get_client()->ll_get_stripe_osd(in, blockno, &l));
@@ -1953,8 +1915,7 @@ extern "C" int ceph_ll_osdaddr(class ceph_mount_info *cmount,
 }
 
 extern "C" uint64_t ceph_ll_get_internal_offset(class ceph_mount_info *cmount,
-						Inode *in,
-						uint64_t blockno)
+						Inode *in, uint64_t blockno)
 {
   return (cmount->get_client()->ll_get_internal_offset(in, blockno));
 }

@@ -16,7 +16,6 @@
 #define CEPH_GLOBAL_CONTEXT_H
 
 #include <limits.h>
-
 #include "common/config_fwd.h"
 
 class CephContext;

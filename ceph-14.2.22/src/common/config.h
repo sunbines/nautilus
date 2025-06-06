@@ -37,6 +37,8 @@ enum {
   CONF_FINAL
 };
 
+using boost::container::small_vector;
+
 extern const char *ceph_conf_level_name(int level);
 
 /** This class represents the current Ceph configuration.
@@ -76,12 +78,11 @@ public:
                          double ConfigValues::*,
                          bool ConfigValues::*,
                          entity_addr_t ConfigValues::*,
-			 entity_addrvec_t ConfigValues::*,
+			                   entity_addrvec_t ConfigValues::*,
                          uuid_d ConfigValues::*> member_ptr_t;
 
   // For use when intercepting configuration updates
-  typedef std::function<bool(
-      const std::string &k, const std::string &v)> config_callback;
+  typedef std::function<bool(const std::string &k, const std::string &v)> config_callback;
 
   /// true if we are a daemon (as per CephContext::code_env)
   const bool is_daemon;
@@ -118,15 +119,12 @@ public:
   } opt_type_t;
 
   // Create a new md_config_t structure.
-  explicit md_config_t(ConfigValues& values,
-		       const ConfigTracker& tracker,
-		       bool is_daemon=false);
+  explicit md_config_t(ConfigValues& values, const ConfigTracker& tracker, bool is_daemon=false);
   ~md_config_t();
 
   // Parse a config file
   int parse_config_files(ConfigValues& values, const ConfigTracker& tracker,
-			 const char *conf_files,
-			 std::ostream *warnings, int flags);
+			                   const char *conf_files, std::ostream *warnings, int flags);
 
   // Absorb config settings from the environment
   void parse_env(unsigned entity_type,
@@ -169,7 +167,7 @@ public:
   // Set a configuration value, or crash
   // Metavariables will be expanded.
   void set_val_or_die(ConfigValues& values, const ConfigTracker& tracker,
-		      const std::string &key, const std::string &val);
+		                  const std::string &key, const std::string &val);
 
   // Set a configuration value.
   // Metavariables will be expanded.
@@ -177,8 +175,7 @@ public:
 	      const std::string &key, const char *val,
               std::stringstream *err_ss=nullptr);
   int set_val(ConfigValues& values, const ConfigTracker& tracker,
-	      const std::string &key, const string& s,
-              std::stringstream *err_ss=nullptr) {
+	      const std::string &key, const string& s, std::stringstream *err_ss=nullptr) {
     return set_val(values, tracker, key, s.c_str(), err_ss);
   }
 
@@ -233,48 +230,38 @@ public:
   void config_options(Formatter *f) const;
 
   /// dump config diff from default, conf, mon, etc.
-  void diff(const ConfigValues& values,
-	    Formatter *f,
-	    std::string name=string{}) const;
+  void diff(const ConfigValues& values, Formatter *f, std::string name=string{}) const;
 
   /// print/log warnings/errors from parsing the config
   void complain_about_parse_errors(CephContext *cct);
 
 private:
   // we use this to avoid variable expansion loops
-  typedef boost::container::small_vector<pair<const Option*,
-					      const Option::value_t*>,
-					 4> expand_stack_t;
+  typedef small_vector<pair<const Option*, const Option::value_t*>, 4> expand_stack_t;
 
   void validate_schema();
   void validate_default_settings();
 
   int _get_val_cstr(const ConfigValues& values,
 		    const std::string &key, char **buf, int len) const;
-  Option::value_t _get_val(const ConfigValues& values,
-			   const std::string &key,
-			   expand_stack_t *stack=0,
-			   std::ostream *err=0) const;
-  Option::value_t _get_val(const ConfigValues& values,
-			   const Option& o,
-			   expand_stack_t *stack=0,
-			   std::ostream *err=0) const;
+  Option::value_t _get_val(const ConfigValues& values, const std::string &key,
+			                     expand_stack_t *stack=0, std::ostream *err=0) const;
+  Option::value_t _get_val(const ConfigValues& values, const Option& o,
+			                     expand_stack_t *stack=0,std::ostream *err=0) const;
+
   const Option::value_t& _get_val_default(const Option& o) const;
-  Option::value_t _get_val_nometa(const ConfigValues& values,
-				  const Option& o) const;
+  Option::value_t _get_val_nometa(const ConfigValues& values, const Option& o) const;
 
   int _rm_val(ConfigValues& values, const std::string& key, int level);
 
   void _refresh(ConfigValues& values, const Option& opt);
 
-  void _show_config(const ConfigValues& values,
-		    std::ostream *out, Formatter *f) const;
+  void _show_config(const ConfigValues& values, std::ostream *out, Formatter *f) const;
 
-  void _get_my_sections(const ConfigValues& values,
-			std::vector <std::string> &sections) const;
+  void _get_my_sections(const ConfigValues& values, std::vector<std::string> &sections) const;
 
   int _get_val_from_conf_file(const std::vector <std::string> &sections,
-			      const std::string &key, std::string &out) const;
+			                        const std::string &key, std::string &out) const;
 
   int parse_option(ConfigValues& values,
 		   const ConfigTracker& tracker,
@@ -314,13 +301,10 @@ private:
     std::ostream *err) const;
 
 public:  // for global_init
-  void early_expand_meta(const ConfigValues& values,
-			 std::string &val,
-			 std::ostream *oss) const;
+  void early_expand_meta(const ConfigValues& values, std::string &val, std::ostream *oss) const;
 
   // for those want to reexpand special meta, e.g, $pid
-  bool finalize_reexpand_meta(ConfigValues& values,
-			      const ConfigTracker& tracker);
+  bool finalize_reexpand_meta(ConfigValues& values, const ConfigTracker& tracker);
 private:
 
   /// expand all metavariables in config structure.
@@ -345,8 +329,7 @@ public:
   string data_dir_option;  ///< data_dir config option, if any
 
 public:
-  unsigned get_osd_pool_default_min_size(const ConfigValues& values,
-                                         uint8_t size) const {
+  unsigned get_osd_pool_default_min_size(const ConfigValues& values, uint8_t size) const {
     uint8_t min_size = get_val<uint64_t>(values, "osd_pool_default_min_size");
     return min_size ? std::min(min_size, size) : (size - size / 2);
   }
@@ -355,8 +338,7 @@ public:
 };
 
 template<typename T>
-const T md_config_t::get_val(const ConfigValues& values,
-			     const std::string &key) const {
+const T md_config_t::get_val(const ConfigValues& values, const std::string &key) const {
   return boost::get<T>(this->get_val_generic(values, key));
 }
 
@@ -364,7 +346,6 @@ inline std::ostream& operator<<(std::ostream& o, const boost::blank& ) {
       return o << "INVALID_CONFIG_VALUE";
 }
 
-int ceph_resolve_file_search(const std::string& filename_list,
-			     std::string& result);
+int ceph_resolve_file_search(const std::string& filename_list, std::string& result);
 
 #endif

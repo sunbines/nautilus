@@ -50,3 +50,8 @@ yum install -y python-pecan
 yum install -y python-werkzeug 
 yum install -y jq 
 yum install -y socat
+yum install -y python-routes
+yum install -y python-kubernetes 
+yum install -y scipy 
+yum install -y numpy
+yum install -y python-remoto

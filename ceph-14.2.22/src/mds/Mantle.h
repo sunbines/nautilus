@@ -16,12 +16,10 @@
 #define CEPH_MANTLE_H
 
 #include <string_view>
-
 #include <lua.hpp>
 #include <vector>
 #include <map>
 #include <string>
-
 #include "mdstypes.h"
 
 class Mantle {

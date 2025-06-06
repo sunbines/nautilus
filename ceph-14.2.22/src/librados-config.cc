@@ -13,7 +13,6 @@
  */
 
 #include "common/config.h"
-
 #include "common/ceph_argparse.h"
 #include "global/global_init.h"
 #include "global/global_context.h"

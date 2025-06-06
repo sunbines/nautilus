@@ -9,7 +9,6 @@
 #include "MetaSession.h"
 #include "ClientSnapRealm.h"
 #include "Delegation.h"
-
 #include "mds/flock.h"
 
 Inode::~Inode()
@@ -753,7 +752,7 @@ void Inode::unset_deleg(Fh *fh)
 void Inode::mark_caps_dirty(int caps)
 {
   lsubdout(client->cct, client, 10) << __func__ << " " << *this << " " << ccap_string(dirty_caps) << " -> "
-           << ccap_string(dirty_caps | caps) << dendl;
+                                    << ccap_string(dirty_caps | caps) << dendl;
   if (caps && !caps_dirty())
     get();
   dirty_caps |= caps;

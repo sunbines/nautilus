@@ -2,24 +2,19 @@
 // vim: ts=8 sw=2 smarttab
 
 #include "Log.h"
-
 #include "common/errno.h"
 #include "common/safe_io.h"
 #include "common/Graylog.h"
 #include "common/valgrind.h"
-
 #include "include/ceph_assert.h"
 #include "include/compat.h"
 #include "include/on_exit.h"
-
 #include "Entry.h"
 #include "LogClock.h"
 #include "SubsystemMap.h"
-
 #include <errno.h>
 #include <fcntl.h>
 #include <syslog.h>
-
 #include <iostream>
 
 #define MAX_LOG_BUF 65536
@@ -117,8 +112,7 @@ void Log::reopen_log_file()
     if (m_fd >= 0 && (m_uid || m_gid)) {
       if (::fchown(m_fd, m_uid, m_gid) < 0) {
 	int e = errno;
-	std::cerr << "failed to chown " << m_log_file << ": " << cpp_strerror(e)
-	     << std::endl;
+	std::cerr << "failed to chown " << m_log_file << ": " << cpp_strerror(e) << std::endl;
       }
     }
   } else {
@@ -221,8 +215,7 @@ void Log::_log_safe_write(std::string_view sv)
   if (r != m_fd_last_error) {
     if (r < 0)
       std::cerr << "problem writing to " << m_log_file
-           << ": " << cpp_strerror(r)
-           << std::endl;
+           << ": " << cpp_strerror(r) << std::endl;
     m_fd_last_error = r;
   }
 }

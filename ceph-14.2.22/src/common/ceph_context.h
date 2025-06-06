@@ -26,20 +26,12 @@
 #include <typeindex>
 
 #include "include/any.h"
-
 #include "common/cmdparse.h"
 #include "common/code_environment.h"
 #include "msg/msg_types.h"
-#ifdef WITH_SEASTAR
-#include "crimson/common/config_proxy.h"
-#include "crimson/common/perf_counters_collection.h"
-#else
 #include "common/config_proxy.h"
 #include "include/spinlock.h"
 #include "common/perf_counters_collection.h"
-#endif
-
-
 #include "crush/CrushLocation.h"
 
 class AdminSocket;
@@ -167,8 +159,7 @@ public:
 
   /// check if experimental feature is enable, and emit appropriate warnings
   bool check_experimental_feature_enabled(const std::string& feature);
-  bool check_experimental_feature_enabled(const std::string& feature,
-					  std::ostream *message);
+  bool check_experimental_feature_enabled(const std::string& feature, std::ostream *message);
 
   PluginRegistry *get_plugin_registry() {
     return _plugin_registry;
@@ -279,9 +270,8 @@ private:
     }
   };
 
-  std::map<std::pair<std::string, std::type_index>,
-	   ceph::immobile_any<largest_singleton>,
-	   associated_objs_cmp> associated_objs;
+  std::map<std::pair<std::string, std::type_index>, 
+                    ceph::immobile_any<largest_singleton>, associated_objs_cmp> associated_objs;
   std::set<std::string> associated_objs_drop_on_fork;
 
   ceph::spinlock _fork_watchers_lock;

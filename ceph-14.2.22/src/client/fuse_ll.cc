@@ -34,7 +34,6 @@
 #include "common/config.h"
 #include "include/ceph_assert.h"
 #include "include/cephfs/ceph_ll_client.h"
-
 #include "fuse_ll.h"
 #include <fuse.h>
 #include <fuse_lowlevel.h>
@@ -67,6 +66,43 @@ static dev_t new_decode_dev(uint32_t dev)
 	return MKDEV(major, minor);
 }
 
+class ScopeLogger {
+public:
+  ScopeLogger(const std::string &func_name, CephContext *_cct)
+    : name(func_name), cct(_cct), dashes(50, '-') {
+    lsubdout(cct, client, 20) << dashes << " [Enter " << name << "] " << dashes << dendl;
+  }
+
+  ~ScopeLogger() {
+    lsubdout(cct, client, 20) << dashes << " [Exit " << name << "] " << dashes << dendl;
+  }
+
+  void print_fuse_file_info(const fuse_file_info *fi) {
+    if (!fi) return;
+
+    lsubdout(cct, client, 20) << "fuse_file_info { "
+	          << "flags=" << fi->flags << ", "
+	          << "fh_old=" << fi->fh_old << ", "
+	          << "writepage=" << fi->writepage << ", "
+	          << "direct_io=" << fi->direct_io << ", "
+	          << "keep_cache=" << fi->keep_cache << ", "
+	          << "flush=" << fi->flush << ", "
+	          << "nonseekable=" << fi->nonseekable << ", "
+	          << "flock_release=" << fi->flock_release << ", "
+	          << "fh=" << std::hex << "0x" << fi->fh << std::dec << ", "
+	          << "lock_owner=" << std::hex << "0x" << fi->lock_owner << std::dec
+	          << " } " << dendl;
+}
+private:
+  std::string name;
+  CephContext *cct;
+  std::string dashes; 
+};
+
+#define SCOPE_LOGGER_CREATE(cfuse, fi, func_name) \
+  ScopeLogger scopeLogger(func_name, (cfuse)->get_cct()); \
+  scopeLogger.print_fuse_file_info(fi);
+
 class CephFuse::Handle {
 public:
   Handle(Client *c, int fd);
@@ -76,6 +112,7 @@ public:
   int start();
   int loop();
   void finalize();
+  CephContext *get_cct() { return client->get_cct(); }
 
   uint64_t fino_snap(uint64_t fino);
   uint64_t make_fake_ino(inodeno_t ino, snapid_t snapid);
@@ -104,7 +141,7 @@ public:
   fuse_req_t get_fuse_req();
 
   struct fuse_args args;
-};
+}; // class CephFuse::Handle 
 
 static int getgroups(fuse_req_t req, gid_t **sgids)
 {
@@ -255,12 +292,7 @@ static void fuse_ll_setattr(fuse_req_t req, fuse_ino_t ino, struct stat *attr,
 // XATTRS
 
 static void fuse_ll_setxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
-			     const char *value, size_t size, 
-			     int flags
-#if defined(__APPLE__)
-			     ,uint32_t pos
-#endif
-  )
+			     const char *value, size_t size, int flags)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
@@ -294,12 +326,7 @@ static void fuse_ll_listxattr(fuse_req_t req, fuse_ino_t ino, size_t size)
   cfuse->iput(in); // iput required
 }
 
-static void fuse_ll_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
-			     size_t size
-#if defined(__APPLE__)
-			     ,uint32_t position
-#endif
-  )
+static void fuse_ll_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name, size_t size)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
@@ -319,8 +346,7 @@ static void fuse_ll_getxattr(fuse_req_t req, fuse_ino_t ino, const char *name,
   cfuse->iput(in); // iput required
 }
 
-static void fuse_ll_removexattr(fuse_req_t req, fuse_ino_t ino,
-				const char *name)
+static void fuse_ll_removexattr(fuse_req_t req, fuse_ino_t ino, const char *name)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
@@ -334,8 +360,7 @@ static void fuse_ll_removexattr(fuse_req_t req, fuse_ino_t ino,
   cfuse->iput(in); // iput required
 }
 
-static void fuse_ll_opendir(fuse_req_t req, fuse_ino_t ino,
-			    struct fuse_file_info *fi)
+static void fuse_ll_opendir(fuse_req_t req, fuse_ino_t ino, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
@@ -345,8 +370,7 @@ static void fuse_ll_opendir(fuse_req_t req, fuse_ino_t ino,
   UserPerm perms(ctx->uid, ctx->gid);
   get_fuse_groups(perms, req);
 
-  int r = cfuse->client->ll_opendir(in, fi->flags, (dir_result_t **)&dirp,
-				    perms);
+  int r = cfuse->client->ll_opendir(in, fi->flags, (dir_result_t **)&dirp, perms);
   if (r >= 0) {
     fi->fh = (uint64_t)dirp;
     fuse_reply_open(req, fi);
@@ -382,6 +406,8 @@ static void fuse_ll_mknod(fuse_req_t req, fuse_ino_t parent, const char *name,
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+  SCOPE_LOGGER_CREATE(cfuse, nullptr, __func__);
+
   Inode *i2, *i1 = cfuse->iget(parent);
   struct fuse_entry_param fe;
   UserPerm perms(ctx->uid, ctx->gid);
@@ -404,11 +430,11 @@ static void fuse_ll_mknod(fuse_req_t req, fuse_ino_t parent, const char *name,
   cfuse->iput(i1); // iput required
 }
 
-static void fuse_ll_mkdir(fuse_req_t req, fuse_ino_t parent, const char *name,
-			  mode_t mode)
+static void fuse_ll_mkdir(fuse_req_t req, fuse_ino_t parent, const char *name, mode_t mode)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+  SCOPE_LOGGER_CREATE(cfuse, nullptr, __func__);
   Inode *i2, *i1;
   struct fuse_entry_param fe;
 
@@ -476,6 +502,7 @@ static void fuse_ll_rmdir(fuse_req_t req, fuse_ino_t parent, const char *name)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+  SCOPE_LOGGER_CREATE(cfuse, nullptr, __func__);
   Inode *in = cfuse->iget(parent);
   UserPerm perms(ctx->uid, ctx->gid);
   get_fuse_groups(perms, req);
@@ -521,6 +548,9 @@ static void fuse_ll_rename(fuse_req_t req, fuse_ino_t parent, const char *name,
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+
+  SCOPE_LOGGER_CREATE(cfuse, nullptr, __func__);
+
   Inode *in = cfuse->iget(parent);
   Inode *nin = cfuse->iget(newparent);
   UserPerm perm(ctx->uid, ctx->gid);
@@ -533,11 +563,13 @@ static void fuse_ll_rename(fuse_req_t req, fuse_ino_t parent, const char *name,
   cfuse->iput(nin);
 }
 
-static void fuse_ll_link(fuse_req_t req, fuse_ino_t ino, fuse_ino_t newparent,
-			 const char *newname)
+static void fuse_ll_link(fuse_req_t req, fuse_ino_t ino, fuse_ino_t newparent, const char *newname)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+
+  SCOPE_LOGGER_CREATE(cfuse, nullptr, __func__);
+
   Inode *in = cfuse->iget(ino);
   Inode *nin = cfuse->iget(newparent);
   struct fuse_entry_param fe;
@@ -575,11 +607,12 @@ static void fuse_ll_link(fuse_req_t req, fuse_ino_t ino, fuse_ino_t newparent,
   cfuse->iput(nin);
 }
 
-static void fuse_ll_open(fuse_req_t req, fuse_ino_t ino,
-			 struct fuse_file_info *fi)
+static void fuse_ll_open(fuse_req_t req, fuse_ino_t ino, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+  SCOPE_LOGGER_CREATE(cfuse, fi, "fuse_ll_open");
+
   Inode *in = cfuse->iget(ino);
   Fh *fh = NULL;
   UserPerm perms(ctx->uid, ctx->gid);
@@ -589,10 +622,8 @@ static void fuse_ll_open(fuse_req_t req, fuse_ino_t ino,
   if (r == 0) {
     fi->fh = (uint64_t)fh;
 #if FUSE_VERSION >= FUSE_MAKE_VERSION(2, 8)
-    auto fuse_disable_pagecache = cfuse->client->cct->_conf.get_val<bool>(
-      "fuse_disable_pagecache");
-    auto fuse_use_invalidate_cb = cfuse->client->cct->_conf.get_val<bool>(
-      "fuse_use_invalidate_cb");
+    auto fuse_disable_pagecache = cfuse->client->cct->_conf.get_val<bool>("fuse_disable_pagecache");
+    auto fuse_use_invalidate_cb = cfuse->client->cct->_conf.get_val<bool>("fuse_use_invalidate_cb");
     if (fuse_disable_pagecache)
       fi->direct_io = 1;
     else if (fuse_use_invalidate_cb)
@@ -610,6 +641,8 @@ static void fuse_ll_read(fuse_req_t req, fuse_ino_t ino, size_t size, off_t off,
 			 struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
+
   Fh *fh = reinterpret_cast<Fh*>(fi->fh);
   bufferlist bl;
   int r = cfuse->client->ll_read(fh, off, size, &bl);
@@ -623,6 +656,8 @@ static void fuse_ll_write(fuse_req_t req, fuse_ino_t ino, const char *buf,
 			   size_t size, off_t off, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
+
   Fh *fh = reinterpret_cast<Fh*>(fi->fh);
   int r = cfuse->client->ll_write(fh, off, size, buf);
   if (r >= 0)
@@ -631,10 +666,12 @@ static void fuse_ll_write(fuse_req_t req, fuse_ino_t ino, const char *buf,
     fuse_reply_err(req, -r);
 }
 
-static void fuse_ll_flush(fuse_req_t req, fuse_ino_t ino,
-			  struct fuse_file_info *fi)
+static void fuse_ll_flush(fuse_req_t req, fuse_ino_t ino, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
+
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
+
   Fh *fh = reinterpret_cast<Fh*>(fi->fh);
   int r = cfuse->client->ll_flush(fh);
   fuse_reply_err(req, -r);
@@ -684,10 +721,12 @@ static void fuse_ll_fallocate(fuse_req_t req, fuse_ino_t ino, int mode,
 
 #endif
 
-static void fuse_ll_release(fuse_req_t req, fuse_ino_t ino,
-			    struct fuse_file_info *fi)
+static void fuse_ll_release(fuse_req_t req, fuse_ino_t ino, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
+
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
+
   Fh *fh = reinterpret_cast<Fh*>(fi->fh);
   int r = cfuse->client->ll_release(fh);
   fuse_reply_err(req, -r);
@@ -759,11 +798,11 @@ static void fuse_ll_readdir(fuse_req_t req, fuse_ino_t ino, size_t size,
   delete[] rc.buf;
 }
 
-static void fuse_ll_releasedir(fuse_req_t req, fuse_ino_t ino,
-			       struct fuse_file_info *fi)
+static void fuse_ll_releasedir(fuse_req_t req, fuse_ino_t ino, struct fuse_file_info *fi)
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   dir_result_t *dirp = reinterpret_cast<dir_result_t*>(fi->fh);
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
   cfuse->client->ll_releasedir(dirp);
   fuse_reply_err(req, 0);
 }
@@ -795,6 +834,9 @@ static void fuse_ll_create(fuse_req_t req, fuse_ino_t parent, const char *name,
 {
   CephFuse::Handle *cfuse = fuse_ll_req_prepare(req);
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
+
+  SCOPE_LOGGER_CREATE(cfuse, fi, __func__);
+
   Inode *i1 = cfuse->iget(parent), *i2;
   struct fuse_entry_param fe;
   Fh *fh = NULL;
@@ -804,8 +846,7 @@ static void fuse_ll_create(fuse_req_t req, fuse_ino_t parent, const char *name,
   memset(&fe, 0, sizeof(fe));
 
   // pass &i2 for the created inode so that ll_create takes an initial ll_ref
-  int r = cfuse->client->ll_create(i1, name, mode, fi->flags, &fe.attr, &i2,
-				   &fh, perms);
+  int r = cfuse->client->ll_create(i1, name, mode, fi->flags, &fe.attr, &i2, &fh, perms);
   if (r == 0) {
     fi->fh = (uint64_t)fh;
     fe.ino = cfuse->make_fake_ino(fe.attr.st_ino, fe.attr.st_dev);
@@ -913,7 +954,6 @@ static void fuse_ll_flock(fuse_req_t req, fuse_ino_t ino,
 }
 #endif
 
-#if !defined(__APPLE__)
 static mode_t umask_cb(void *handle)
 {
   CephFuse::Handle *cfuse = (CephFuse::Handle *)handle;
@@ -921,7 +961,6 @@ static mode_t umask_cb(void *handle)
   const struct fuse_ctx *ctx = fuse_req_ctx(req);
   return ctx->umask;
 }
-#endif
 
 static void ino_invalidate_cb(void *handle, vinodeno_t vino, int64_t off,
 			      int64_t len)
@@ -1241,12 +1280,8 @@ int CephFuse::Handle::start()
       ino_invalidate_cb : NULL,
     dentry_cb: dentry_invalidate_cb,
     switch_intr_cb: switch_interrupt_cb,
-#if defined(__linux__)
     remount_cb: remount_cb,
-#endif
-#if !defined(__APPLE__)
     umask_cb: umask_cb,
-#endif
   };
   client->ll_register_callbacks(&args);
 
@@ -1255,8 +1290,7 @@ int CephFuse::Handle::start()
 
 int CephFuse::Handle::loop()
 {
-  auto fuse_multithreaded = client->cct->_conf.get_val<bool>(
-    "fuse_multithreaded");
+  auto fuse_multithreaded = client->cct->_conf.get_val<bool>("fuse_multithreaded");
   if (fuse_multithreaded) {
 #if FUSE_VERSION >= FUSE_MAKE_VERSION(3, 0)
     return fuse_session_loop_mt(se, opts.clone_fd);

@@ -30,8 +30,7 @@ using std::string;
 #define MAX_CONFIG_FILE_SZ 0x40000000
 
 ////////////////////////////// ConfLine //////////////////////////////
-ConfLine::
-ConfLine(const std::string &key_, const std::string &val_,
+ConfLine::ConfLine(const std::string &key_, const std::string &val_,
       const std::string &newsection_, const std::string &comment_, int line_no_)
   : key(key_), val(val_), newsection(newsection_)
 {
@@ -74,7 +73,7 @@ void ConfFile::clear()
  * loading the whole configuration into memory shouldn't be a problem.
  */
 int ConfFile::parse_file(const std::string &fname, std::deque<std::string> *errors,
-	   std::ostream *warnings)
+	                       std::ostream *warnings)
 {
   clear();
 
@@ -119,15 +118,14 @@ int ConfFile::parse_file(const std::string &fname, std::deque<std::string> *erro
     if (ferror(fp)) {
       ret = -errno;
       ostringstream oss;
-      oss << __func__ << ": fread error while reading '" << fname << "': "
-	  << cpp_strerror(ret);
+      oss << __func__ << ": fread error while reading '" << fname << "': " << cpp_strerror(ret);
       errors->push_back(oss.str());
       goto done;
     }
     else {
       ostringstream oss;
       oss << __func__ << ": unexpected EOF while reading '" << fname << "': "
-	  << "possible concurrent modification?";
+          << "possible concurrent modification?";
       errors->push_back(oss.str());
       ret = -EIO;
       goto done;
@@ -235,8 +233,7 @@ void ConfFile::trim_whitespace(std::string &str, bool strip_internal)
  * normal form is so that in common/config.cc, we can use a macro to stringify
  * the field names of md_config_t and get a key in normal form.
  */
-std::string ConfFile::
-normalize_key_name(const std::string &key)
+std::string ConfFile::normalize_key_name(const std::string &key)
 {
   if (key.find_first_of(" \t\r\n\f\v\xa0") == string::npos) {
     return key;
@@ -263,14 +260,13 @@ std::ostream &operator<<(std::ostream &oss, const ConfFile &cf)
   return oss;
 }
 
-void ConfFile::
-load_from_buffer(const char *buf, size_t sz, std::deque<std::string> *errors,
-		 std::ostream *warnings)
+void ConfFile::load_from_buffer(const char *buf, size_t sz, std::deque<std::string> *errors,
+		                            std::ostream *warnings)
 {
   errors->clear();
 
   section_iter_t::value_type vt("global", ConfSection());
-  pair < section_iter_t, bool > vr(sections.insert(vt));
+  pair <section_iter_t, bool> vr(sections.insert(vt));
   ceph_assert(vr.second);
   section_iter_t cur_section = vr.first;
   std::string acc;
@@ -319,8 +315,7 @@ load_from_buffer(const char *buf, size_t sz, std::deque<std::string> *errors,
 
     if (check_utf8(b, line_len)) {
       ostringstream oss;
-      oss << "read_conf: ignoring line " << line_no << " because it is not "
-	  << "valid UTF8.";
+      oss << "read_conf: ignoring line " << line_no << " because it is not valid UTF8.";
       errors->push_back(oss.str());
       acc.clear();
       continue;
@@ -378,8 +373,7 @@ load_from_buffer(const char *buf, size_t sz, std::deque<std::string> *errors,
  * This probably could/should be rewritten with something like boost::spirit
  * or yacc if the grammar ever gets more complex.
  */
-ConfLine* ConfFile::
-process_line(int line_no, const char *line, std::deque<std::string> *errors)
+ConfLine* ConfFile::process_line(int line_no, const char *line, std::deque<std::string> *errors)
 {
   enum acceptor_state_t {
     ACCEPT_INIT,

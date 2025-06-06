@@ -64,7 +64,7 @@ void HeartbeatMap::remove_worker(const heartbeat_handle_d *h)
 }
 
 bool HeartbeatMap::_check(const heartbeat_handle_d *h, const char *who,
-			  ceph::coarse_mono_clock::rep now)
+			                    ceph::coarse_mono_clock::rep now)
 {
   bool healthy = true;
   auto was = h->timeout.load();
@@ -121,7 +121,8 @@ bool HeartbeatMap::is_healthy()
   m_rwlock.get_read();
   auto now = ceph::coarse_mono_clock::now();
   if (m_cct->_conf->heartbeat_inject_failure) {
-    ldout(m_cct, 0) << "is_healthy injecting failure for next " << m_cct->_conf->heartbeat_inject_failure << " seconds" << dendl;
+    ldout(m_cct, 0) << "is_healthy injecting failure for next " 
+                    << m_cct->_conf->heartbeat_inject_failure << " seconds" << dendl;
     m_inject_unhealthy_until = now + std::chrono::seconds(m_cct->_conf->heartbeat_inject_failure);
     m_cct->_conf.set_val("heartbeat_inject_failure", "0");
   }
@@ -134,9 +135,7 @@ bool HeartbeatMap::is_healthy()
     healthy = false;
   }
 
-  for (list<heartbeat_handle_d*>::iterator p = m_workers.begin();
-       p != m_workers.end();
-       ++p) {
+  for (list<heartbeat_handle_d*>::iterator p = m_workers.begin(); p != m_workers.end(); ++p) {
     heartbeat_handle_d *h = *p;
     auto epoch = chrono::duration_cast<chrono::seconds>(now.time_since_epoch()).count();
     if (!_check(h, "is_healthy", epoch)) {

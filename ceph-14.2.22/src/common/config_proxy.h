@@ -28,8 +28,7 @@ class ConfigProxy {
    * recursive, for simplicity.
    * It is best if this lock comes first in the lock hierarchy. We will
    * hold this lock when calling configuration observers.  */
-  mutable ceph::recursive_mutex lock =
-    ceph::make_recursive_mutex("ConfigProxy::lock");
+  mutable ceph::recursive_mutex lock = ceph::make_recursive_mutex("ConfigProxy::lock");
 
   class CallGate {
   private:
@@ -94,8 +93,7 @@ class ConfigProxy {
     }
   }
 
-  void map_observer_changes(md_config_obs_t *obs, const std::string &key,
-                            rev_obs_map_t *rev_obs) {
+  void map_observer_changes(md_config_obs_t *obs, const std::string &key, rev_obs_map_t *rev_obs) {
     ceph_assert(ceph_mutex_is_locked(lock));
 
     auto [it, new_entry] = rev_obs->emplace(obs, std::set<std::string>{});
@@ -109,13 +107,10 @@ class ConfigProxy {
   }
 
 public:
-  explicit ConfigProxy(bool is_daemon)
-    : config{values, obs_mgr, is_daemon}
-  {}
+  explicit ConfigProxy(bool is_daemon): config{values, obs_mgr, is_daemon} {}
   explicit ConfigProxy(const ConfigProxy &config_proxy)
     : values(get_config_values(config_proxy)),
-      config{values, obs_mgr, config_proxy.config.is_daemon}
-  {}
+      config{values, obs_mgr, config_proxy.config.is_daemon} {}
   const ConfigValues* operator->() const noexcept {
     return &values;
   }
@@ -138,9 +133,8 @@ public:
   template<typename T, typename Callback, typename...Args>
   auto with_val(const string& key, Callback&& cb, Args&&... args) const {
     std::lock_guard l{lock};
-    return config.template with_val<T>(values, key,
-				       std::forward<Callback>(cb),
-				       std::forward<Args>(args)...);
+    return config.template with_val<T>(
+      values, key, std::forward<Callback>(cb), std::forward<Args>(args)...);
   }
   void config_options(Formatter *f) const {
     config.config_options(f);
@@ -172,17 +166,14 @@ public:
     return config.get_all_sections(sections);
   }
   int get_val_from_conf_file(const std::vector<std::string>& sections,
-			     const std::string& key, std::string& out,
-			     bool emeta) const {
+			     const std::string& key, std::string& out, bool emeta) const {
     std::lock_guard l{lock};
-    return config.get_val_from_conf_file(values,
-					 sections, key, out, emeta);
+    return config.get_val_from_conf_file(values, sections, key, out, emeta);
   }
   unsigned get_osd_pool_default_min_size(uint8_t size) const {
     return config.get_osd_pool_default_min_size(values, size);
   }
-  void early_expand_meta(std::string &val,
-			 std::ostream *oss) const {
+  void early_expand_meta(std::string &val, std::ostream *oss) const {
     std::lock_guard l{lock};
     return config.early_expand_meta(values, val, oss);
   }
@@ -252,8 +243,7 @@ public:
 
     call_observers(locker, rev_obs);
   }
-  void _gather_changes(std::set<std::string> &changes,
-                       rev_obs_map_t *rev_obs, std::ostream* oss) {
+  void _gather_changes(std::set<std::string> &changes, rev_obs_map_t *rev_obs, std::ostream* oss) {
     obs_mgr.for_each_change(
       changes, *this,
       [this, rev_obs](md_config_obs_t *obs, const std::string &key) {
@@ -261,8 +251,7 @@ public:
       }, oss);
       changes.clear();
   }
-  int set_val(const std::string& key, const std::string& s,
-              std::stringstream* err_ss=nullptr) {
+  int set_val(const std::string& key, const std::string& s, std::stringstream* err_ss=nullptr) {
     std::lock_guard l{lock};
     return config.set_val(values, obs_mgr, key, s, err_ss);
   }
@@ -274,8 +263,7 @@ public:
     std::lock_guard l{lock};
     config.set_val_or_die(values, obs_mgr, key, val);
   }
-  int set_mon_vals(CephContext *cct,
-		   const map<std::string,std::string>& kv,
+  int set_mon_vals(CephContext *cct, const map<std::string,std::string>& kv,
 		   md_config_t::config_callback config_cb) {
     std::unique_lock locker(lock);
     int ret = config.set_mon_vals(cct, values, obs_mgr, kv, config_cb);
@@ -296,8 +284,7 @@ public:
     call_observers(locker, rev_obs);
     return ret;
   }
-  void parse_env(unsigned entity_type,
-		 const char *env_var = "CEPH_ARGS") {
+  void parse_env(unsigned entity_type, const char *env_var = "CEPH_ARGS") {
     std::lock_guard l{lock};
     config.parse_env(entity_type, values, obs_mgr, env_var);
   }
@@ -319,9 +306,7 @@ public:
     std::lock_guard l{lock};
     config.do_argv_commands(values);
   }
-  void get_config_bl(uint64_t have_version,
-		     bufferlist *bl,
-		     uint64_t *got_version) {
+  void get_config_bl(uint64_t have_version, bufferlist *bl, uint64_t *got_version) {
     std::lock_guard l{lock};
     config.get_config_bl(values, have_version, bl, got_version);
   }

@@ -18,7 +18,6 @@
 #include "SessionMap.h"
 #include "osdc/Filer.h"
 #include "common/Finisher.h"
-
 #include "common/config.h"
 #include "common/errno.h"
 #include "common/DecayCounter.h"
@@ -52,18 +51,13 @@ void SessionMap::register_perfcounters()
       "Session count", "sess", PerfCountersBuilder::PRIO_INTERESTING);
 
   plb.set_prio_default(PerfCountersBuilder::PRIO_USEFUL);
-  plb.add_u64_counter(l_mdssm_session_add, "session_add",
-      "Sessions added");
-  plb.add_u64_counter(l_mdssm_session_remove, "session_remove",
-      "Sessions removed");
-  plb.add_u64(l_mdssm_session_open, "sessions_open",
-              "Sessions currently open");
-  plb.add_u64(l_mdssm_session_stale, "sessions_stale",
-              "Sessions currently stale");
+  plb.add_u64_counter(l_mdssm_session_add, "session_add", "Sessions added");
+  plb.add_u64_counter(l_mdssm_session_remove, "session_remove", "Sessions removed");
+  plb.add_u64(l_mdssm_session_open, "sessions_open", "Sessions currently open");
+  plb.add_u64(l_mdssm_session_stale, "sessions_stale", "Sessions currently stale");
   plb.add_u64(l_mdssm_total_load, "total_load", "Total Load");
   plb.add_u64(l_mdssm_avg_load, "average_load", "Average Load");
-  plb.add_u64(l_mdssm_avg_session_uptime, "avg_session_uptime",
-               "Average session uptime");
+  plb.add_u64(l_mdssm_avg_session_uptime, "avg_session_uptime", "Average session uptime");
 
   logger = plb.create_perf_counters();
   g_ceph_context->get_perfcounters_collection()->add(logger);

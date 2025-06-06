@@ -5,13 +5,10 @@
 #define __CEPH_LOG_ENTRY_H
 
 #include "log/LogClock.h"
-
 #include "common/StackStringStream.h"
-
 #include "boost/container/small_vector.hpp"
 
 #include <pthread.h>
-
 #include <string_view>
 
 namespace ceph {

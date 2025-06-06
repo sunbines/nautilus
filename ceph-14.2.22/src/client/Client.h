@@ -34,11 +34,9 @@
 #include "msg/MessageRef.h"
 #include "msg/Messenger.h"
 #include "osdc/ObjectCacher.h"
-
 #include "InodeRef.h"
 #include "MetaSession.h"
 #include "UserPerm.h"
-
 #include <fstream>
 #include <map>
 #include <memory>
@@ -52,7 +50,6 @@ using std::fstream;
 class FSMap;
 class FSMapUser;
 class MonClient;
-
 class CephContext;
 
 struct DirStat;
@@ -240,6 +237,8 @@ public:
 
   using Dispatcher::cct;
 
+  CephContext *get_cct() { return cct; }
+
   typedef int (*add_dirent_cb_t)(void *p, struct dirent *de, struct ceph_statx *stx, off_t off, Inode *in);
 
   class CommandHook : public AdminSocketHook {
@@ -309,15 +308,13 @@ public:
    * If @a cb returns a negative error code, stop and return that.
    */
   int readdir_r_cb(dir_result_t *dirp, add_dirent_cb_t cb, void *p,
-		   unsigned want=0, unsigned flags=AT_NO_ATTR_SYNC,
-		   bool getref=false);
+		   unsigned want=0, unsigned flags=AT_NO_ATTR_SYNC, bool getref=false);
 
   struct dirent * readdir(dir_result_t *d);
   int readdir_r(dir_result_t *dirp, struct dirent *de);
   int readdirplus_r(dir_result_t *dirp, struct dirent *de, struct ceph_statx *stx, unsigned want, unsigned flags, Inode **out);
 
-  int getdir(const char *relpath, list<string>& names,
-	     const UserPerm& perms);  // get the whole dir at once.
+  int getdir(const char *relpath, list<string>& names, const UserPerm& perms);  // get the whole dir at once.
 
   /**
    * Returns the length of the buffer that got filled in, or -errno.
@@ -354,14 +351,12 @@ public:
   unsigned statx_to_mask(unsigned int flags, unsigned int want);
   int stat(const char *path, struct stat *stbuf, const UserPerm& perms,
 	   frag_info_t *dirstat=0, int mask=CEPH_STAT_CAP_INODE_ALL);
-  int statx(const char *path, struct ceph_statx *stx,
-	    const UserPerm& perms,
+  int statx(const char *path, struct ceph_statx *stx, const UserPerm& perms,
 	    unsigned int want, unsigned int flags);
   int lstat(const char *path, struct stat *stbuf, const UserPerm& perms,
 	    frag_info_t *dirstat=0, int mask=CEPH_STAT_CAP_INODE_ALL);
 
-  int setattr(const char *relpath, struct stat *attr, int mask,
-	      const UserPerm& perms);
+  int setattr(const char *relpath, struct stat *attr, int mask, const UserPerm& perms);
   int setattrx(const char *relpath, struct ceph_statx *stx, int mask,
 	       const UserPerm& perms, int flags=0);
   int fsetattr(int fd, struct stat *attr, int mask, const UserPerm& perms);
@@ -369,11 +364,9 @@ public:
   int chmod(const char *path, mode_t mode, const UserPerm& perms);
   int fchmod(int fd, mode_t mode, const UserPerm& perms);
   int lchmod(const char *path, mode_t mode, const UserPerm& perms);
-  int chown(const char *path, uid_t new_uid, gid_t new_gid,
-	    const UserPerm& perms);
+  int chown(const char *path, uid_t new_uid, gid_t new_gid, const UserPerm& perms);
   int fchown(int fd, uid_t new_uid, gid_t new_gid, const UserPerm& perms);
-  int lchown(const char *path, uid_t new_uid, gid_t new_gid,
-	     const UserPerm& perms);
+  int lchown(const char *path, uid_t new_uid, gid_t new_gid, const UserPerm& perms);
   int utime(const char *path, struct utimbuf *buf, const UserPerm& perms);
   int lutime(const char *path, struct utimbuf *buf, const UserPerm& perms);
   int futime(int fd, struct utimbuf *buf, const UserPerm& perms);
@@ -388,10 +381,8 @@ public:
   int mknod(const char *path, mode_t mode, const UserPerm& perms, dev_t rdev=0);
   int open(const char *path, int flags, const UserPerm& perms, mode_t mode=0);
   int open(const char *path, int flags, const UserPerm& perms,
-	   mode_t mode, int stripe_unit, int stripe_count, int object_size,
-	   const char *data_pool);
-  int lookup_hash(inodeno_t ino, inodeno_t dirino, const char *name,
-		  const UserPerm& perms);
+	   mode_t mode, int stripe_unit, int stripe_count, int object_size, const char *data_pool);
+  int lookup_hash(inodeno_t ino, inodeno_t dirino, const char *name, const UserPerm& perms);
   int lookup_ino(inodeno_t ino, const UserPerm& perms, Inode **inode=NULL);
   int lookup_name(Inode *in, Inode *parent, const UserPerm& perms);
   int close(int fd);
@@ -410,12 +401,9 @@ public:
   int fallocate(int fd, int mode, loff_t offset, loff_t length);
 
   // full path xattr ops
-  int getxattr(const char *path, const char *name, void *value, size_t size,
-	       const UserPerm& perms);
-  int lgetxattr(const char *path, const char *name, void *value, size_t size,
-		const UserPerm& perms);
-  int fgetxattr(int fd, const char *name, void *value, size_t size,
-		const UserPerm& perms);
+  int getxattr(const char *path, const char *name, void *value, size_t size, const UserPerm& perms);
+  int lgetxattr(const char *path, const char *name, void *value, size_t size, const UserPerm& perms);
+  int fgetxattr(int fd, const char *name, void *value, size_t size, const UserPerm& perms);
   int listxattr(const char *path, char *list, size_t size, const UserPerm& perms);
   int llistxattr(const char *path, char *list, size_t size, const UserPerm& perms);
   int flistxattr(int fd, char *list, size_t size, const UserPerm& perms);
@@ -438,8 +426,7 @@ public:
   int lazyio_synchronize(int fd, loff_t offset, size_t count);
 
   // expose file layout
-  int describe_layout(const char *path, file_layout_t* layout,
-		      const UserPerm& perms);
+  int describe_layout(const char *path, file_layout_t* layout, const UserPerm& perms);
   int fdescribe_layout(int fd, file_layout_t* layout);
   int get_file_stripe_address(int fd, loff_t offset, vector<entity_addr_t>& address);
   int get_file_extent_osds(int fd, loff_t off, loff_t *len, vector<int>& osds);
@@ -455,8 +442,7 @@ public:
   string get_pool_name(int64_t pool);
   int get_osd_crush_location(int id, vector<pair<string, string> >& path);
 
-  int enumerate_layout(int fd, vector<ObjectExtent>& result,
-		       loff_t length, loff_t offset);
+  int enumerate_layout(int fd, vector<ObjectExtent>& result, loff_t length, loff_t offset);
 
   int mksnap(const char *path, const char *name, const UserPerm& perm);
   int rmsnap(const char *path, const char *name, const UserPerm& perm);
@@ -481,8 +467,7 @@ public:
   int ll_lookup_inode(struct inodeno_t ino, const UserPerm& perms, Inode **inode);
   int ll_lookup_vino(vinodeno_t vino, const UserPerm& perms, Inode **inode);
   int ll_lookupx(Inode *parent, const char *name, Inode **out,
-			struct ceph_statx *stx, unsigned want, unsigned flags,
-			const UserPerm& perms);
+			struct ceph_statx *stx, unsigned want, unsigned flags, const UserPerm& perms);
   bool ll_forget(Inode *in, uint64_t count);
   bool ll_put(Inode *in);
   int ll_get_snap_ref(snapid_t snap);
@@ -490,18 +475,14 @@ public:
   int ll_getattr(Inode *in, struct stat *st, const UserPerm& perms);
   int ll_getattrx(Inode *in, struct ceph_statx *stx, unsigned int want,
 		  unsigned int flags, const UserPerm& perms);
-  int ll_setattrx(Inode *in, struct ceph_statx *stx, int mask,
-		  const UserPerm& perms);
-  int ll_setattr(Inode *in, struct stat *st, int mask,
-		 const UserPerm& perms);
-  int ll_getxattr(Inode *in, const char *name, void *value, size_t size,
-		  const UserPerm& perms);
+  int ll_setattrx(Inode *in, struct ceph_statx *stx, int mask, const UserPerm& perms);
+  int ll_setattr(Inode *in, struct stat *st, int mask, const UserPerm& perms);
+  int ll_getxattr(Inode *in, const char *name, void *value, size_t size, const UserPerm& perms);
   int ll_setxattr(Inode *in, const char *name, const void *value, size_t size,
 		  int flags, const UserPerm& perms);
   int ll_removexattr(Inode *in, const char *name, const UserPerm& perms);
   int ll_listxattr(Inode *in, char *list, size_t size, const UserPerm& perms);
-  int ll_opendir(Inode *in, int flags, dir_result_t **dirpp,
-		 const UserPerm& perms);
+  int ll_opendir(Inode *in, int flags, dir_result_t **dirpp, const UserPerm& perms);
   int ll_releasedir(dir_result_t* dirp);
   int ll_fsyncdir(dir_result_t* dirp);
   int ll_readlink(Inode *in, char *buf, size_t bufsize, const UserPerm& perms);
@@ -513,8 +494,7 @@ public:
   int ll_mkdir(Inode *in, const char *name, mode_t mode, struct stat *attr,
 	       Inode **out, const UserPerm& perm);
   int ll_mkdirx(Inode *parent, const char *name, mode_t mode, Inode **out,
-		struct ceph_statx *stx, unsigned want, unsigned flags,
-		const UserPerm& perms);
+		struct ceph_statx *stx, unsigned want, unsigned flags, const UserPerm& perms);
   int ll_symlink(Inode *in, const char *name, const char *value,
 		 struct stat *attr, Inode **out, const UserPerm& perms);
   int ll_symlinkx(Inode *parent, const char *name, const char *value,
@@ -524,20 +504,16 @@ public:
   int ll_rmdir(Inode *in, const char *name, const UserPerm& perms);
   int ll_rename(Inode *parent, const char *name, Inode *newparent,
 		const char *newname, const UserPerm& perm);
-  int ll_link(Inode *in, Inode *newparent, const char *newname,
-	      const UserPerm& perm);
+  int ll_link(Inode *in, Inode *newparent, const char *newname, const UserPerm& perm);
   int ll_open(Inode *in, int flags, Fh **fh, const UserPerm& perms);
   int _ll_create(Inode *parent, const char *name, mode_t mode,
-	      int flags, InodeRef *in, int caps, Fh **fhp,
-	      const UserPerm& perms);
+	      int flags, InodeRef *in, int caps, Fh **fhp, const UserPerm& perms);
   int ll_create(Inode *parent, const char *name, mode_t mode, int flags,
-		struct stat *attr, Inode **out, Fh **fhp,
-		const UserPerm& perms);
+		struct stat *attr, Inode **out, Fh **fhp, const UserPerm& perms);
   int ll_createx(Inode *parent, const char *name, mode_t mode,
 		int oflags, Inode **outp, Fh **fhp,
-		struct ceph_statx *stx, unsigned want, unsigned lflags,
-		const UserPerm& perms);
-  int ll_read_block(Inode *in, uint64_t blockid, char *buf,  uint64_t offset,
+		struct ceph_statx *stx, unsigned want, unsigned lflags, const UserPerm& perms);
+  int ll_read_block(Inode *in, uint64_t blockid, char *buf, uint64_t offset,
 		    uint64_t length, file_layout_t* layout);
 
   int ll_write_block(Inode *in, uint64_t blockid,
@@ -585,8 +561,7 @@ public:
   int test_dentry_handling(bool can_invalidate);
 
   const char** get_tracked_conf_keys() const override;
-  void handle_conf_change(const ConfigProxy& conf,
-	                          const std::set <std::string> &changed) override;
+  void handle_conf_change(const ConfigProxy& conf, const std::set <std::string> &changed) override;
   uint32_t get_deleg_timeout() { return deleg_timeout; }
   int set_deleg_timeout(uint32_t timeout);
   int ll_delegation(Fh *fh, unsigned cmd, ceph_deleg_cb_t cb, void *priv);
@@ -653,8 +628,7 @@ public:
   void cap_delay_requeue(Inode *in);
 
   void send_cap(Inode *in, MetaSession *session, Cap *cap, int flags,
-		int used, int want, int retain, int flush,
-		ceph_tid_t flush_tid);
+		int used, int want, int retain, int flush, ceph_tid_t flush_tid);
 
   void send_flush_snap(Inode *in, MetaSession *session, snapid_t follows, CapSnap& capsnap);
 
@@ -716,8 +690,7 @@ public:
   Inode *add_update_inode(InodeStat *st, utime_t ttl, MetaSession *session,
 			  const UserPerm& request_perms);
   Dentry *insert_dentry_inode(Dir *dir, const string& dname, LeaseStat *dlease,
-			      Inode *in, utime_t from, MetaSession *session,
-			      Dentry *old_dentry = NULL);
+			      Inode *in, utime_t from, MetaSession *session, Dentry *old_dentry = NULL);
   void update_dentry_lease(Dentry *dn, LeaseStat *dlease, utime_t from, MetaSession *session);
 
   bool use_faked_inos() { return _use_faked_inos; }
@@ -786,12 +759,10 @@ protected:
   void unregister_request(MetaRequest *request);
 
   int verify_reply_trace(int r, MetaRequest *request, const MConstRef<MClientReply>& reply,
-			 InodeRef *ptarget, bool *pcreated,
-			 const UserPerm& perms);
+			 InodeRef *ptarget, bool *pcreated, const UserPerm& perms);
   void encode_cap_releases(MetaRequest *request, mds_rank_t mds);
   int encode_inode_release(Inode *in, MetaRequest *req,
-			   mds_rank_t mds, int drop,
-			   int unless,int force=0);
+			   mds_rank_t mds, int drop, int unless,int force=0);
   void encode_dentry_release(Dentry *dn, MetaRequest *req,
 			     mds_rank_t mds, int drop, int unless);
   mds_rank_t choose_target_mds(MetaRequest *req, Inode** phash_diri=NULL);
@@ -829,6 +800,7 @@ protected:
     free_fd_set.erase(fd, 1);
     return fd;
   }
+
   void put_fd(int fd) {
     free_fd_set.insert(fd, 1);
   }
@@ -904,6 +876,7 @@ protected:
 
   void dump_status(Formatter *f);  // debug
 
+  //处理mds的返回消息
   bool ms_dispatch2(const MessageRef& m) override;
 
   void ms_handle_connect(Connection *con) override;
@@ -918,8 +891,7 @@ protected:
   bool check_quota_condition(Inode *in, const UserPerm& perms,
 			     std::function<bool (const Inode &)> test);
   bool is_quota_files_exceeded(Inode *in, const UserPerm& perms);
-  bool is_quota_bytes_exceeded(Inode *in, int64_t new_bytes,
-			       const UserPerm& perms);
+  bool is_quota_bytes_exceeded(Inode *in, int64_t new_bytes, const UserPerm& perms);
   bool is_quota_bytes_approaching(Inode *in, const UserPerm& perms);
 
   int check_pool_perm(Inode *in, int need);
@@ -1044,18 +1016,14 @@ private:
 
   // internal interface
   //   call these with client_lock held!
-  int _do_lookup(Inode *dir, const string& name, int mask, InodeRef *target,
-		 const UserPerm& perms);
+  int _do_lookup(Inode *dir, const string& name, int mask, InodeRef *target, const UserPerm& perms);
 
-  int _lookup(Inode *dir, const string& dname, int mask, InodeRef *target,
-	      const UserPerm& perm);
+  int _lookup(Inode *dir, const string& dname, int mask, InodeRef *target, const UserPerm& perm);
 
-  int _link(Inode *in, Inode *dir, const char *name, const UserPerm& perm,
-	    InodeRef *inp = 0);
+  int _link(Inode *in, Inode *dir, const char *name, const UserPerm& perm, InodeRef *inp = 0);
   int _unlink(Inode *dir, const char *name, const UserPerm& perm);
   int _rename(Inode *olddir, const char *oname, Inode *ndir, const char *nname, const UserPerm& perm);
-  int _mkdir(Inode *dir, const char *name, mode_t mode, const UserPerm& perm,
-	     InodeRef *inp = 0);
+  int _mkdir(Inode *dir, const char *name, mode_t mode, const UserPerm& perm, InodeRef *inp = 0);
   int _rmdir(Inode *dir, const char *name, const UserPerm& perms);
   int _symlink(Inode *dir, const char *name, const char *target,
 	       const UserPerm& perms, InodeRef *inp = 0);
@@ -1066,8 +1034,7 @@ private:
   void stat_to_statx(struct stat *st, struct ceph_statx *stx);
   int __setattrx(Inode *in, struct ceph_statx *stx, int mask,
 		 const UserPerm& perms, InodeRef *inp = 0);
-  int _setattrx(InodeRef &in, struct ceph_statx *stx, int mask,
-		const UserPerm& perms);
+  int _setattrx(InodeRef &in, struct ceph_statx *stx, int mask, const UserPerm& perms);
   int _setattr(InodeRef &in, struct stat *attr, int mask,
 	       const UserPerm& perms);
   int _ll_setattrx(Inode *in, struct ceph_statx *stx, int mask,
@@ -1077,10 +1044,8 @@ private:
     return _getattr(in.get(), mask, perms, force);
   }
   int _readlink(Inode *in, char *buf, size_t size);
-  int _getxattr(Inode *in, const char *name, void *value, size_t len,
-		const UserPerm& perms);
-  int _getxattr(InodeRef &in, const char *name, void *value, size_t len,
-		const UserPerm& perms);
+  int _getxattr(Inode *in, const char *name, void *value, size_t len, const UserPerm& perms);
+  int _getxattr(InodeRef &in, const char *name, void *value, size_t len, const UserPerm& perms);
   int _listxattr(Inode *in, char *names, size_t len, const UserPerm& perms);
   int _do_setxattr(Inode *in, const char *name, const void *value, size_t len,
 		   int flags, const UserPerm& perms);
@@ -1092,8 +1057,7 @@ private:
   void _setxattr_maybe_wait_for_osdmap(const char *name, const void *value, size_t len);
   int _removexattr(Inode *in, const char *nm, const UserPerm& perms);
   int _removexattr(InodeRef &in, const char *nm, const UserPerm& perms);
-  int _open(Inode *in, int flags, mode_t mode, Fh **fhp,
-	    const UserPerm& perms);
+  int _open(Inode *in, int flags, mode_t mode, Fh **fhp, const UserPerm& perms);
   int _renew_caps(Inode *in);
   int _create(Inode *in, const char *name, int flags, mode_t mode, InodeRef *inp,
 	      Fh **fhp, int stripe_unit, int stripe_count, int object_size,
@@ -1116,13 +1080,10 @@ private:
   int _flock(Fh *fh, int cmd, uint64_t owner);
   int _lazyio(Fh *fh, int enable);
 
-  int get_or_create(Inode *dir, const char* name,
-		    Dentry **pdn, bool expect_null=false);
+  int get_or_create(Inode *dir, const char* name, Dentry **pdn, bool expect_null=false);
 
-  int xattr_permission(Inode *in, const char *name, unsigned want,
-		       const UserPerm& perms);
-  int may_setattr(Inode *in, struct ceph_statx *stx, int mask,
-		  const UserPerm& perms);
+  int xattr_permission(Inode *in, const char *name, unsigned want, const UserPerm& perms);
+  int may_setattr(Inode *in, struct ceph_statx *stx, int mask, const UserPerm& perms);
   int may_open(Inode *in, int flags, const UserPerm& perms);
   int may_lookup(Inode *dir, const UserPerm& perms);
   int may_create(Inode *dir, const UserPerm& perms);
@@ -1173,8 +1134,7 @@ private:
   void _release_filelocks(Fh *fh);
   void _update_lock_state(struct flock *fl, uint64_t owner, ceph_lock_state_t *lock_state);
 
-  int _posix_acl_create(Inode *dir, mode_t *mode, bufferlist& xattrs_bl,
-			const UserPerm& perms);
+  int _posix_acl_create(Inode *dir, mode_t *mode, bufferlist& xattrs_bl, const UserPerm& perms);
   int _posix_acl_chmod(Inode *in, mode_t mode, const UserPerm& perms);
   int _posix_acl_permission(Inode *in, const UserPerm& perms, unsigned want);
 
@@ -1236,8 +1196,10 @@ private:
 
   // file handles, etc.
   interval_set<int> free_fd_set;  // unused fds
+  // key为文件描述符
   ceph::unordered_map<int, Fh*> fd_map;
   set<Fh*> ll_unclosed_fh_set;
+  // 打开目录索引
   ceph::unordered_set<dir_result_t*> opened_dirs;
 
   bool   initialized = false;
@@ -1273,7 +1235,7 @@ private:
   // dirty_list keeps all the dirty inodes before flushing.
   xlist<Inode*> delayed_list, dirty_list;
   int num_flushing_caps = 0;
-  ceph::unordered_map<inodeno_t,SnapRealm*> snap_realms;
+  ceph::unordered_map<inodeno_t, SnapRealm*> snap_realms;
   std::map<std::string, std::string> metadata;
 
   // trace generation
@@ -1281,7 +1243,7 @@ private:
 
   Cond mount_cond, sync_cond;
 
-  std::map<std::pair<int64_t,std::string>, int> pool_perms;
+  std::map<std::pair<int64_t, std::string>, int> pool_perms;
   list<Cond*> waiting_for_pool_perm;
 
   uint64_t retries_on_invalidate = 0;

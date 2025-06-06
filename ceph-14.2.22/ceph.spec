@@ -1198,8 +1198,7 @@ export CEPH_SMP_NCPUS
 export CEPH_MFLAGS_JOBS="-j$CEPH_SMP_NCPUS"
 
 env | sort
-
-mkdir build
+mkdir -p build
 cd build
 %if 0%{?rhel} == 7
 CMAKE=cmake3

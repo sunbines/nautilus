@@ -147,17 +147,11 @@ static void handle_fatal_signal(int signum)
   char pthread_name[16] = {0}; //limited by 16B include terminating null byte.
   int r = ceph_pthread_getname(pthread_self(), pthread_name, sizeof(pthread_name));
   (void)r;
-#if defined(__sun)
-  char message[SIG2STR_MAX];
-  sig2str(signum,message);
-  snprintf(buf, sizeof(buf), "*** Caught signal (%s) **\n "
-	    "in thread %llx thread_name:%s\n", message, (unsigned long long)pthread_self(),
-	    pthread_name);
-#else
+
   snprintf(buf, sizeof(buf), "*** Caught signal (%s) **\n "
 	    "in thread %llx thread_name:%s\n", sig_str(signum), (unsigned long long)pthread_self(),
 	    pthread_name);
-#endif
+
   dout_emergency(buf);
   pidfile_remove();
 

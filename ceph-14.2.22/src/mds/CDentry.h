@@ -27,7 +27,6 @@
 #include "include/lru.h"
 #include "include/elist.h"
 #include "include/filepath.h"
-
 #include "MDSCacheObject.h"
 #include "MDSContext.h"
 #include "SimpleLock.h"

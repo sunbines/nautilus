@@ -17,7 +17,6 @@
 
 #include "mdstypes.h"
 #include "Anchor.h"
-
 #include "MDSContext.h"
 
 class CDir;

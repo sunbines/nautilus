@@ -17,7 +17,6 @@
 
 #include <set>
 #include <string>
-
 #include "common/config_fwd.h"
 
 namespace ceph {

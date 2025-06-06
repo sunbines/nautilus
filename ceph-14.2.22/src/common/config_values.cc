@@ -1,12 +1,9 @@
 // -*- mode:C++; tab-width:8; c-basic-offset:2; indent-tabs-mode:t -*-
 #include "config_values.h"
-
 #include "config.h"
 
 ConfigValues::set_value_result_t
-ConfigValues::set_value(const std::string& key,
-                        Option::value_t&& new_value,
-                        int level)
+ConfigValues::set_value(const std::string& key, Option::value_t&& new_value, int level)
 {  
   if (auto p = values.find(key); p != values.end()) {
     auto q = p->second.find(level);

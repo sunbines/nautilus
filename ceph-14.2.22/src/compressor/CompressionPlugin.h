@@ -30,14 +30,11 @@ namespace ceph {
   public:
     CompressorRef compressor;
 
-    explicit CompressionPlugin(CephContext *cct) : Plugin(cct),
-                                          compressor(0) 
-    {}
+    explicit CompressionPlugin(CephContext *cct) : Plugin(cct), compressor(0) {}
     
     ~CompressionPlugin() override {}
 
-    virtual int factory(CompressorRef *cs,
-			                  std::ostream *ss) = 0;
+    virtual int factory(CompressorRef *cs, std::ostream *ss) = 0;
 
     virtual const char* name() {return "CompressionPlugin";}
   };

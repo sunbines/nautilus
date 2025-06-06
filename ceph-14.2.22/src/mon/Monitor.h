@@ -113,10 +113,8 @@ public:
   void finish(int r) override;
 };
 
-class Monitor : public Dispatcher,
-		public AuthClient,
-		public AuthServer,
-                public md_config_obs_t {
+class Monitor : public Dispatcher, public AuthClient,
+		            public AuthServer, public md_config_obs_t {
 public:
   int orig_argc = 0;
   const char **orig_argv = nullptr;
