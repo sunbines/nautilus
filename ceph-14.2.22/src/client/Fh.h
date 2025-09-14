@@ -39,9 +39,9 @@ struct Fh {
 
   int take_async_err()
   {
-      int e = async_err;
-      async_err = 0;
-      return e;
+    int e = async_err;
+    async_err = 0;
+    return e;
   }
 
   Fh() = delete;

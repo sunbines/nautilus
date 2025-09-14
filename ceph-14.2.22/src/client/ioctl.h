@@ -43,8 +43,7 @@ struct ceph_ioctl_dataloc {
 	struct sockaddr_storage osd_addr; /* out: osd address */
 };
 
-#define CEPH_IOC_GET_DATALOC _IOWR(CEPH_IOCTL_MAGIC, 3,	\
-				   struct ceph_ioctl_dataloc)
+#define CEPH_IOC_GET_DATALOC _IOWR(CEPH_IOCTL_MAGIC, 3,	struct ceph_ioctl_dataloc)
 
 #define CEPH_IOC_LAZYIO _IO(CEPH_IOCTL_MAGIC, 4)
 

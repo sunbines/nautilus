@@ -55,3 +55,8 @@ yum install -y python-kubernetes
 yum install -y scipy 
 yum install -y numpy
 yum install -y python-remoto
+yum install -Y python-routes 
+yum install -y numpy 
+yum install -y scipy 
+yum install -y python-kubernetes 
+yum install -y python-remoto

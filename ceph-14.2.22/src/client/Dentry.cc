@@ -3,11 +3,9 @@
 
 #include "include/types.h"
 #include "include/utime.h"
-
 #include "Dentry.h"
 #include "Dir.h"
 #include "Inode.h"
-
 #include "common/Formatter.h"
 
 void Dentry::dump(Formatter *f) const

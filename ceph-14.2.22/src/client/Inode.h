@@ -221,9 +221,9 @@ struct Inode {
   map<string,bufferptr> xattrs;
   map<frag_t, int> fragmap;  // known frag -> mds mappings
 
-  list<Cond*>       waitfor_caps;
-  list<Cond*>       waitfor_commit;
-  list<Cond*>	    waitfor_deleg;
+  list<Cond*> waitfor_caps;
+  list<Cond*> waitfor_commit;
+  list<Cond*> waitfor_deleg;
 
   Dentry *get_first_parent() {
     ceph_assert(!dentries.empty());
@@ -243,6 +243,7 @@ struct Inode {
   void ll_get() {
     ll_ref++;
   }
+
   void ll_put(uint64_t n=1) {
     ceph_assert(ll_ref >= n);
     ll_ref -= n;

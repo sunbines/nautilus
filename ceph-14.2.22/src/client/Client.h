@@ -121,7 +121,6 @@ class ceph_lock_state_t;
 
 // ========================================================
 // client interface
-
 struct dir_result_t {
   static const int SHIFT = 28;
   static const int64_t MASK = (1 << SHIFT) - 1;
@@ -133,8 +132,8 @@ struct dir_result_t {
     string name;
     InodeRef inode;
     explicit dentry(int64_t o) : offset(o) {}
-    dentry(int64_t o, const string& n, const InodeRef& in) :
-      offset(o), name(n), inode(in) {}
+    dentry(int64_t o, const string& n, const InodeRef& in) 
+    : offset(o), name(n), inode(in) {}
   };
   struct dentry_off_lt {
     bool operator()(const dentry& d, int64_t off) const {
@@ -144,7 +143,6 @@ struct dir_result_t {
 
 
   explicit dir_result_t(Inode *in, const UserPerm& perms);
-
 
   static uint64_t make_fpos(unsigned h, unsigned l, bool hash) {
     uint64_t v =  ((uint64_t)h<< SHIFT) | (uint64_t)l;
@@ -273,8 +271,7 @@ public:
 
   void set_uuid(const std::string& uuid);
   void set_session_timeout(unsigned timeout);
-  int start_reclaim(const std::string& uuid, unsigned flags,
-		    const std::string& fs_name);
+  int start_reclaim(const std::string& uuid, unsigned flags, const std::string& fs_name);
   void finish_reclaim();
 
   fs_cluster_id_t get_fs_cid() {
@@ -357,8 +354,7 @@ public:
 	    frag_info_t *dirstat=0, int mask=CEPH_STAT_CAP_INODE_ALL);
 
   int setattr(const char *relpath, struct stat *attr, int mask, const UserPerm& perms);
-  int setattrx(const char *relpath, struct ceph_statx *stx, int mask,
-	       const UserPerm& perms, int flags=0);
+  int setattrx(const char *relpath, struct ceph_statx *stx, int mask, const UserPerm& perms, int flags=0);
   int fsetattr(int fd, struct stat *attr, int mask, const UserPerm& perms);
   int fsetattrx(int fd, struct ceph_statx *stx, int mask, const UserPerm& perms);
   int chmod(const char *path, mode_t mode, const UserPerm& perms);
@@ -728,9 +724,7 @@ protected:
 
   void handle_command_reply(const MConstRef<MCommandReply>& m);
   int fetch_fsmap(bool user);
-  int resolve_mds(
-      const std::string &mds_spec,
-      std::vector<mds_gid_t> *targets);
+  int resolve_mds(const std::string &mds_spec, std::vector<mds_gid_t> *targets);
 
   void get_session_metadata(std::map<std::string, std::string> *meta) const;
   bool have_open_session(mds_rank_t mds);
@@ -1035,8 +1029,7 @@ private:
   int __setattrx(Inode *in, struct ceph_statx *stx, int mask,
 		 const UserPerm& perms, InodeRef *inp = 0);
   int _setattrx(InodeRef &in, struct ceph_statx *stx, int mask, const UserPerm& perms);
-  int _setattr(InodeRef &in, struct stat *attr, int mask,
-	       const UserPerm& perms);
+  int _setattr(InodeRef &in, struct stat *attr, int mask, const UserPerm& perms);
   int _ll_setattrx(Inode *in, struct ceph_statx *stx, int mask,
 		   const UserPerm& perms, InodeRef *inp = 0);
   int _getattr(Inode *in, int mask, const UserPerm& perms, bool force=false);
